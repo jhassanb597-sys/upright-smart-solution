@@ -603,13 +603,13 @@ const KARACHI_AREA_GUIDES = [
     image: "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=900&q=80"
   },
   {
-    name: "Clifton",
+    name: "Rafi Bungalow - Clifton",
     searchKey: "Clifton",
-    listingsCount: 860,
-    avgPriceSqYd: "PKR 3.10 Lakh / Sq. Yd",
-    trend: "+6.9% YoY",
-    tagline: "High-rise seafront living, diplomatic enclave, and flagship retail hubs.",
-    image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=900&q=80"
+    listingsCount: "Cash Only",
+    avgPriceSqYd: "PKR 1 Crore 35 Lakh",
+    trend: "120 Sq Yards • G+2",
+    tagline: "Corner House for Sale in Rafi Bungalow, Karachi. 120 Sq Yards, Ground + 2 Floors, Leased Property. Ideal for Family Living & Investment. Demand: Rs. 1 Crore 35 Lakh - Only Cash.",
+    image: "assets/gulshan muneer surounding/WhatsApp Image 2026-12-06 at 08.41.43.jpeg"
   },
   {
     name: "Bahria Town Karachi",
