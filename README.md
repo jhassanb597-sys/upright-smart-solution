@@ -12,7 +12,7 @@ karachi-real-estate-marketplace/
 ├── css/
 │   └── style.css           # Custom Graana-inspired palette variables, hover transitions & PKR slider styles
 ├── js/
-│   └── app.js              # Karachi property dataset, filter engine, LocalStorage favorites & mortgage math
+│   └── upright.js          # Karachi property dataset, filter engine, LocalStorage favorites & mortgage math
 └── README.md               # Quick setup instructions
 ```
 

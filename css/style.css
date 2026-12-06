@@ -83,6 +83,65 @@ html {
   color: #1E293B;
 }
 
+.hero-search-tabs .search-tab.active {
+  background-color: #FFFFFF;
+  color: #0F172A;
+}
+
+.hero-search-tabs .search-tab:not(.active) {
+  color: #E2E8F0;
+}
+
+.hero-search-tabs .search-tab:not(.active):hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+}
+
+.hero-search-panel select {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+}
+
+.hero-search-panel select:focus {
+  border-color: #FDA4AF;
+}
+
+.hero-search-panel select option {
+  background-color: #0F172A;
+  color: #F8FAFC;
+}
+
+.hero-search-panel label {
+  color: #CBD5E1;
+}
+
+.hero-search-panel > div:last-child {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.hero-search-panel > div:last-child > span {
+  color: #CBD5E1;
+}
+
+.hero-search-panel > div:last-child > a {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #F8FAFC;
+}
+
+.hero-search-panel > div:last-child > a:hover {
+  background-color: #FFFFFF;
+  color: #0F172A;
+}
+
+.hero-search-panel button[type="submit"] {
+  background-color: #927A68;
+}
+
+.hero-search-panel button[type="submit"]:hover {
+  background-color: #7D6655;
+}
+
 /* Property Card Hover & Image Zoom */
 .property-card {
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),

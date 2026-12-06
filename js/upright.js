@@ -6,6 +6,7 @@
 
 const USS_WHATSAPP_JAHANGIR = "923172594192";
 const USS_WHATSAPP_SECOND = "923323438045";
+const USS_PHONE_IRFAN = "+923323438045";
 
 // ==========================================================================
 // 1. KARACHI REAL ESTATE DATASET (100% Karachi-Specific Neighborhoods)
@@ -14,88 +15,126 @@ const KARACHI_PROPERTIES = [
   {
     id: "khi-101",
     purpose: "buy",
-    title: "500 Sq. Yds Brand New Designer Bungalow",
-    area: "DHA Karachi",
-    subLocation: "DHA Phase 8, Zone B, Karachi",
+    title: "Brand New Ground+1 House in Gulistan-e-Johar Block 14",
+    area: "Gulistan-e-Johar",
+    subLocation: "Block 14, Gulistan-e-Johar, Karachi",
     type: "Bungalow / House",
-    pricePKR: 165000000, // 16.5 Crore
-    priceFormatted: "PKR 16.5 Crore",
-    sizeText: "500 Sq. Yards",
-    sizeCategory: "500 Sq. Yards",
-    beds: 5,
-    baths: 6,
+    pricePKR: 110000000,
+    priceFormatted: "PKR 11 Crore",
+    sizeText: "300 Ghaz",
+    sizeCategory: "250 - 400 Sq. Yards",
+    beds: 6,
+    baths: 0,
     badge: "Featured",
     verified: true,
-    yearBuilt: 2025,
-    facing: "West Open / Park Facing",
-    image: "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1000&q=80",
+    yearBuilt: "",
+    facing: "",
+    cardFeatures: ["6 Beds + DD", "Ground + 1", "300 Ghaz"],
+    image: "assets/johar project/block 14 300gz/WhatsApp Image 2026-11-16 at 11.49.47.jpeg",
     gallery: [
-      "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=80"
+      "assets/johar project/block 14 300gz/WhatsApp Image 2026-11-16 at 11.49.47.jpeg",
+      "assets/johar project/block 14 300gz/WhatsApp Image 2026-11-16 at 11.49.24.jpeg",
+      "assets/johar project/block 14 300gz/WhatsApp Image 2026-11-16 at 11.49.25 (1).jpeg",
+      "assets/johar project/block 14 300gz/WhatsApp Image 2026-11-16 at 11.49.25.jpeg",
+      "assets/johar project/block 14 300gz/WhatsApp Image 2026-11-16 at 11.49.26.jpeg",
+      "assets/johar project/block 14 300gz/WhatsApp Image 2026-11-16 at 11.49.27.jpeg",
+      "assets/johar project/block 14 300gz/WhatsApp Image 2026-11-16 at 11.49.28 (1).jpeg",
+      "assets/johar project/block 14 300gz/WhatsApp Image 2026-11-16 at 11.49.28.jpeg",
+      "assets/johar project/block 14 300gz/WhatsApp Image 2026-11-16 at 11.49.29.jpeg",
+      "assets/johar project/block 14 300gz/WhatsApp Image 2026-11-16 at 11.49.30 (1).jpeg",
+      "assets/johar project/block 14 300gz/WhatsApp Image 2026-11-16 at 11.49.30.jpeg",
+      "assets/johar project/block 14 300gz/WhatsApp Image 2026-11-16 at 11.49.31 (1).jpeg",
+      "assets/johar project/block 14 300gz/WhatsApp Image 2026-11-16 at 11.49.31 (2).jpeg",
+      "assets/johar project/block 14 300gz/WhatsApp Image 2026-11-16 at 11.49.31.jpeg",
+      "assets/johar project/block 14 300gz/WhatsApp Image 2026-11-16 at 11.49.32.jpeg"
     ],
     description:
-      "Architect-designed 500 Sq. Yards brand new luxury residence in DHA Phase 8 Zone B. Features imported Italian porcelain flooring, double-height lobby, dirty & show kitchens with built-in appliances, full basement theater lounge, servant quarters, and solar net-metering readiness.",
+      "Brand new Ground+1 house in Gulistan-e-Johar Block 14 on a 300 Ghaz plot, with 6 bedrooms and drawing/dining. Demand: PKR 11 Crore.",
     amenities: [
-      "24/7 DHA Vigilance Security",
-      "Solar Hybrid Ready",
-      "Basement Lounge & Home Theater",
-      "Imported Spanish & Italian Tiles",
-      "2 Servant Quarters",
-      "4 Car Covered Parking",
-      "Sweet Water Line + Underground Tank",
-      "West Open Corner Plot"
+      "Brand New",
+      "Ground + 1",
+      "6 Bedrooms with Drawing/Dining",
+      "300 Ghaz"
     ],
     agent: {
-      name: "Tariq Mahmood",
-      agency: "Defence Prime Realtors",
-      phone: "+92 300 8214590",
-      whatsapp: "923008214590",
+      name: "Irfan Ullah Khan",
+      agency: "Upright Smart Solution",
+      phone: "+92 332 3438045",
+      whatsapp: "923323438045",
       verified: true
     }
   },
   {
     id: "khi-102",
     purpose: "buy",
-    title: "3-Bed Sea-Facing Luxury Apartment with Terrace",
-    area: "Clifton",
-    subLocation: "Clifton Block 4, Near Dolmen Mall, Karachi",
-    type: "Apartment / Flat",
-    pricePKR: 78000000, // 7.8 Crore
-    priceFormatted: "PKR 7.8 Crore",
-    sizeText: "2,850 Sq. Ft (316 Sq. Yds)",
-    sizeCategory: "250 - 400 Sq. Yards",
-    beds: 3,
-    baths: 4,
-    badge: "Verified",
+    title: "120 Sq. Yds House for Sale in Gulistan-e-Johar Block 3",
+    area: "Gulistan-e-Johar",
+    subLocation: "Block 3, Near Maryam Comforts, Gulistan-e-Johar, Karachi",
+    type: "Bungalow / House",
+    pricePKR: 32500000,
+    priceFormatted: "PKR 3.25 Crore",
+    sizeText: "120 Sq. Yards",
+    sizeCategory: "120 - 240 Sq. Yards",
+    beds: 6,
+    baths: 6,
+    badge: "Featured",
     verified: true,
-    yearBuilt: 2024,
-    facing: "Arabian Sea Facing",
-    image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1000&q=80",
+    yearBuilt: "",
+    facing: "West Open",
+    cardBadges: ["KDA TRANSFER"],
+    cardFeatures: ["6 Beds + 6 Baths", "Ground + 2", "120 Sq. Yards"],
+    cardHighlights: [
+      "West Open",
+      "30ft Street",
+      "All Documents Clear",
+      "Rental Income 160k-170k"
+    ],
+    image: "assets/johar project/block 3/WhatsApp Image 2026-11-19 at 09.19.22.jpeg",
     gallery: [
-      "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80"
+      "assets/johar project/block 3/WhatsApp Image 2026-11-19 at 09.19.22.jpeg",
+      "assets/johar project/block 3/WhatsApp Image 2026-11-19 at 09.19.20.jpeg",
+      "assets/johar project/block 3/WhatsApp Image 2026-11-19 at 09.19.21.jpeg",
+      "assets/johar project/block 3/WhatsApp Image 2026-11-19 at 09.19.23.jpeg",
+      "assets/johar project/block 3/WhatsApp Image 2026-11-19 at 09.19.25.jpeg",
+      "assets/johar project/block 3/WhatsApp Image 2026-11-19 at 09.19.26.jpeg",
+      "assets/johar project/block 3/WhatsApp Image 2026-11-19 at 09.19.27.jpeg",
+      "assets/johar project/block 3/WhatsApp Image 2026-11-19 at 09.19.29 (1).jpeg",
+      "assets/johar project/block 3/WhatsApp Image 2026-11-19 at 09.19.29.jpeg",
+      "assets/johar project/block 3/WhatsApp Image 2026-11-19 at 09.19.30.jpeg"
     ],
     description:
-      "High-floor panoramic Arabian Sea view apartment located in prestigious Clifton Block 4, steps away from Boat Basin and Dolmen Mall Clifton. Includes 2 reserved basement parking slots, 100% standby backup generators, rooftop infinity pool, and biometric elevator access.",
+      "120 Sq. Yds West Open house in Block 3, Gulistan-e-Johar, near Maryam Comforts. Ground + 2 with 2 bed/drawing-dining on the ground floor, 2 bed/drawing-dining on the first floor, and 2 bedrooms on the second-floor terrace, for 6 bedrooms with attached baths. Features a proper RCC roof, 2 drawing rooms, 2 TV lounges, 2 American kitchens, 3 washing areas, store, terrace and rooftop. Well maintained with marble flooring, like-new washrooms, separate meters and car parking. Above road level on a 30ft street in a safe and secure area, with sweet-line water and no water, electricity or gas issues. KDA transfer; all documents are clear and authentic. Rental income: PKR 160,000-170,000. Demand: PKR 3 Crore 25 Lacs. Family visits only.",
     amenities: [
-      "Uninterrupted Arabian Sea View",
-      "100% Standby Generator Backup",
-      "High-Speed Mitsubishi Elevators",
-      "2 Reserved Basement Parkings",
-      "Rooftop Gym & Residents Lounge",
-      "RO Water Filtration Plant",
-      "24/7 CCTV & Concierge",
-      "Walking Distance to Dolmen Clifton"
+      "West Open",
+      "Ground + 2",
+      "6 Bedrooms with Attached Baths",
+      "2 Bedrooms with Drawing/Dining on Ground Floor",
+      "2 Bedrooms with Drawing/Dining on First Floor",
+      "2 Bedrooms on Second-Floor Terrace",
+      "Proper RCC Roof",
+      "2 Drawing Rooms and 2 TV Lounges",
+      "2 American Kitchens",
+      "3 Washing Areas",
+      "Store, Terrace and Rooftop",
+      "Well Maintained",
+      "Marble Flooring",
+      "Like-New Washrooms",
+      "Separate Meters",
+      "Car Parking Space",
+      "Above Road Level",
+      "30ft Street",
+      "Safe and Secure Area",
+      "Sweet-Line Water",
+      "No Water, Electricity or Gas Issues",
+      "KDA Transfer",
+      "All Documents Clear and Authentic",
+      "Rental Income: PKR 160,000-170,000"
     ],
     agent: {
-      name: "Sanaullah Sheikh",
-      agency: "Clifton Coastal Estates",
-      phone: "+92 321 9204411",
-      whatsapp: "923219204411",
+      name: "Irfan Ullah Khan",
+      agency: "Upright Smart Solution",
+      phone: "+92 332 3438045",
+      whatsapp: "923323438045",
       verified: true
     }
   },
@@ -146,121 +185,137 @@ const KARACHI_PROPERTIES = [
   {
     id: "khi-104",
     purpose: "buy",
-    title: "240 Sq. Yds Corner Residential Plot",
-    area: "PECHS",
-    subLocation: "PECHS Block 6, Near Shahrah-e-Faisal, Karachi",
-    type: "Plot",
-    pricePKR: 89000000, // 8.9 Crore
-    priceFormatted: "PKR 8.9 Crore",
-    sizeText: "240 Sq. Yards",
+    title: "HOUSE FOR SALE – GULSHAN-E-ROOMI",
+    area: "Gulshan-e-Roomi",
+    subLocation: "F-400, Near Zainab Masjid, Gulshan-e-Roomi",
+    type: "Bungalow / House",
+    pricePKR: 30000000, // 3 Crore
+    priceFormatted: "PKR 3 Crore",
+    sizeText: "120 Square Yards",
     sizeCategory: "120 - 240 Sq. Yards",
     beds: 0,
     baths: 0,
-    badge: "Verified",
+    badge: "Featured",
     verified: true,
-    yearBuilt: 2026,
-    facing: "Corner / East Open",
-    image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80",
-    gallery: [
-      "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1513584684374-8bab748fbf90?auto=format&fit=crop&w=1200&q=80"
-    ],
+    yearBuilt: "",
+    facing: "",
+    cardFeatures: ["Ground + 2 Floors", "Ground + 1 Ready", "120 Sq. Yards"],
+    cardHighlights: ["Prime location", "40 Feet Wide Road", "Front Side Tower Water Tanks", "6 KW Solar with Lithium Battery"],
+    image: "assets/gulshan rumi/WhatsApp Image 2026-11-23 at 09.19.59.jpg",
+    gallery: ["assets/gulshan rumi/WhatsApp Image 2026-11-23 at 09.19.59.jpg"],
     description:
-      "Prime 240 Sq. Yards clear-title KDA lease corner residential plot in PECHS Block 6, just 2 minutes off Shahrah-e-Faisal. Ideal for constructing a modern G+2 family residence or boutique apartment project with verified mutation and transfer.",
+      "An excellent opportunity to own a well-equipped property in Gulshan-e-Roomi. Location: F-400, Near Zainab Masjid, Gulshan-e-Roomi. Road: 40 Feet Wide Road. Plot Size: 120 Square Yards. Construction: Ground + 2 Floors. Ground + 1: Fully Ready. Water Facility: Front Side Tower Water Tanks. Solar System: 6 KW Solar with Lithium Battery. Demand: PKR 3 Crore.",
     amenities: [
-      "Clear KDA Lease & Mutation",
-      "Corner + East Open Plot",
-      "2 Mins from Shahrah-e-Faisal",
-      "Gas, Electric & Water Available",
-      "Peaceful Gated Lane",
-      "Close to Top Schools & Hospitals"
+      "Prime location",
+      "Spacious 120 Sq. Yards property",
+      "40 Feet wide road",
+      "Ground + 1 fully ready for living",
+      "Solar system with lithium battery installed",
+      "F-400, Near Zainab Masjid",
+      "Ground + 2 Floors",
+      "Front Side Tower Water Tanks",
+      "6 KW Solar with Lithium Battery"
     ],
     agent: {
-      name: "Zeeshan Ahmed",
-      agency: "Central Karachi Properties",
-      phone: "+92 300 2099412",
-      whatsapp: "923002099412",
+      name: "Farhan Iqbal",
+      agency: "Upright Smart Solution",
+      phone: "+923170120364",
+      whatsapp: "923170120364",
       verified: true
     }
   },
   {
     id: "khi-105",
     purpose: "buy",
-    title: "3-Bed Modern Flat in Gulshan-e-Iqbal Block 13-D",
-    area: "Gulshan-e-Iqbal",
-    subLocation: "Block 13-D/2, Near Hassan Square, Karachi",
+    title: "City Comfort - 3 & 4 Rooms Luxury Apartments",
+    area: "Scheme 33",
+    subLocation: "Near Al-Azhar Garden, Opp. PS City-II, Punjabi Saudagran, Scheme-33, Karachi",
     type: "Apartment / Flat",
-    pricePKR: 21500000, // 2.15 Crore
-    priceFormatted: "PKR 2.15 Crore",
-    sizeText: "1,650 Sq. Ft (183 Sq. Yds)",
-    sizeCategory: "120 - 240 Sq. Yards",
-    beds: 3,
-    baths: 3,
+    pricePKR: null,
+    priceFormatted: "On Easy Installments",
+    sizeText: "3 & 4 Rooms",
+    sizeCategory: "",
+    beds: 0,
+    baths: 0,
     badge: "Featured",
     verified: true,
-    yearBuilt: 2023,
-    facing: "West Open",
-    image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1000&q=80",
-    gallery: [
-      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1200&q=80"
+    yearBuilt: "",
+    facing: "",
+    statusLabel: "FOR SALE",
+    bedsLabel: "3 & 4 Rooms",
+    bathsLabel: "Luxury Baths",
+    cardBadges: ["BANK LOAN APPLICABLE", "EASY INSTALLMENTS AVAILABLE"],
+    cardFeatures: ["3 & 4 Rooms", "Possession in 4 Months", "Bank Loan Applicable"],
+    cardHighlights: ["Top Security", "4 Floors Spacious Parking", "All Basic & Modern Amenities"],
+    image: "assets/modern residency1.jpg",
+    gallery: ["assets/modern residency1.jpg"],
+    videos: [
+      "assets/modern residency/modern residency vid 1.mp4",
+      "assets/modern residency/modern residency vid 2.mp4"
     ],
     description:
-      "Spacious 3-bedroom drawing/dining apartment in a newly completed project in Gulshan-e-Iqbal Block 13-D/2. Excellent ventilation, standby lift generator, sweet water supply, and easy access to University Road, Expo Centre, and Aga Khan Hospital.",
+      "City Comfort luxury apartments with 3 & 4 rooms, easy installments, and possession in 4 months. Located near Al-Azhar Garden, opposite PS City-II, Punjabi Saudagran, Scheme-33, Karachi.",
     amenities: [
-      "Sub-Leased Project",
-      "Standby Lift & Corridor Backup",
-      "Sweet Water + Boring",
-      "Reserved Covered Car Parking",
-      "5 Mins to Aga Khan Hospital",
-      "24/7 Security Guard & CCTV"
+      "Top Security",
+      "4 Floors Spacious Parking",
+      "All Basic & Modern Amenities"
     ],
     agent: {
-      name: "Farhan Qureshi",
+      name: "Irfan Ullah Khan",
       agency: "Gulshan Builders & Estate",
-      phone: "+92 312 8845120",
-      whatsapp: "923128845120",
+      phone: "+92 332 3438045",
+      whatsapp: "923323438045",
       verified: true
     }
   },
   {
     id: "khi-106",
     purpose: "buy",
-    title: "120 Sq. Yds G+1 Newly Built House in Scheme 33",
-    area: "Scheme 33",
-    subLocation: "Sector 18-A, Gulzar-e-Hijri, Scheme 33, Karachi",
+    title: "Brand New 120 Yard Bungalow for Sale in Gulistan-e-Johar",
+    area: "Gulistan-e-Johar",
+    subLocation: "Central Government Society, Block 19, 30ft Street Near Entrance, Gulistan-e-Johar, Karachi",
     type: "Bungalow / House",
-    pricePKR: 26500000, // 2.65 Crore
-    priceFormatted: "PKR 2.65 Crore",
+    pricePKR: 38000000,
+    priceFormatted: "PKR 3.8 Crore",
     sizeText: "120 Sq. Yards",
     sizeCategory: "120 - 240 Sq. Yards",
     beds: 4,
-    baths: 4,
-    badge: "Verified",
+    baths: 0,
+    badge: "Featured",
     verified: true,
-    yearBuilt: 2025,
-    facing: "North-West Open",
-    image: "https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?auto=format&fit=crop&w=1000&q=80",
-    gallery: [
-      "https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=80"
+    yearBuilt: "",
+    facing: "",
+    cardBadges: ["KDA LEASED"],
+    cardFeatures: ["2 Beds Each Floor", "Ground + 1", "120 Sq. Yards"],
+    cardHighlights: [
+      "30ft Street Near Entrance",
+      "Boundary Wall Society",
+      "A+ Construction",
+      "No Water Problem",
+      "No Load Shedding",
+      "24/7 Armed Security Guards"
     ],
+    image: "",
+    cardVideo: "assets/johar project/block 19/WhatsApp Video 2026-11-16 at 11.55.45.mp4",
+    gallery: [],
+    videos: ["assets/johar project/block 19/WhatsApp Video 2026-11-16 at 11.55.45.mp4"],
     description:
-      "Brand new 120 Sq. Yards G+1 leased house in a boundary-wall cooperative housing society in Scheme 33 near Memon Medical Institute and Safoora Chowrangi. Separate portion entry, modern false ceilings, and tile flooring throughout.",
+      "Brand new 120 Yard Ground + 1 bungalow in Central Government Society, Block 19, Gulistan-e-Johar. Set on a 30ft street near the entrance in a boundary-wall society, with 2 bedrooms and drawing/dining on each floor, A+ construction, no water problem, no load shedding, 24/7 armed security guards, and KDA lease. Demand: PKR 3.8 Crore. Contact Irfan Ullah Khan for a visit and further details.",
     amenities: [
-      "Gated Boundary Wall Society",
-      "Leased & Bank Loan Eligible",
-      "Separate Portion Entrance",
-      "Near Memon Hospital & M-9",
-      "Tiled Roof & Waterproofing",
-      "Mosque & Park Within Society"
+      "30ft Street Near Entrance",
+      "Boundary Wall Society",
+      "2 Bedrooms with Drawing/Dining on Each Floor",
+      "A+ Construction",
+      "No Water Problem",
+      "No Load Shedding",
+      "24/7 Armed Security Guards",
+      "KDA Leased"
     ],
     agent: {
-      name: "Bilal Memon",
-      agency: "Hijri Realtors Karachi",
-      phone: "+92 345 2190876",
-      whatsapp: "923452190876",
+      name: "Irfan Ullah Khan",
+      agency: "Upright Smart Solution",
+      phone: "+92 332 3438045",
+      whatsapp: "923323438045",
       verified: true
     }
   },
@@ -347,40 +402,58 @@ const KARACHI_PROPERTIES = [
   {
     id: "khi-109",
     purpose: "projects",
-    title: "Creek Vista Sky Residences — 2, 3 & 4 Bed Luxury Towers",
-    area: "DHA Karachi",
-    subLocation: "DHA Phase 8, Waterfront Creek Belt, Karachi",
-    type: "Apartment / Flat",
-    pricePKR: 49500000, // 4.95 Crore
-    priceFormatted: "PKR 4.95 Crore",
-    sizeText: "2,100 - 3,600 Sq. Ft",
-    sizeCategory: "250 - 400 Sq. Yards",
-    beds: 3,
-    baths: 4,
-    badge: "New Project",
-    verified: true,
-    yearBuilt: 2027,
-    facing: "Creek & Golf Course View",
-    image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1000&q=80",
+    title: "KN Gohar Green City - Malir Homes & Flats",
+    area: "Malir",
+    subLocation: "KN Gohar Green City, Behind Malir Court, Malir, Karachi",
+    type: "Residential Project",
+    types: ["Bungalow / House", "Apartment / Flat"],
+    pricePKR: null,
+    priceFormatted: "Prices Vary by Unit",
+    priceLabel: "Indicative Asking Prices",
+    sizeText: "80 & 120 Sq. Yd. Houses; 44-98 Sq. Yd. Flats",
+    sizeCategory: "",
+    beds: 0,
+    bedsLabel: "Varies by Unit",
+    baths: 0,
+    bathsLabel: "Varies by Unit",
+    badge: "Featured",
+    verified: false,
+    yearBuilt: "",
+    facing: "",
+    statusLabel: "FOR SALE",
+    cardBadges: ["HOUSES & FLATS"],
+    cardFeatures: [
+      "80 Yd Houses: PKR 1.4-1.7 Cr",
+      "120 Yd Houses: PKR 2.0-2.2 Cr",
+      "Flats: PKR 46 Lakh-1.1 Cr"
+    ],
+    image: "assets/gohar green city/51471885-800x600.jpeg",
     gallery: [
-      "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80"
+      "assets/gohar green city/51471885-800x600.jpeg",
+      "assets/gohar green city/download.webp",
+      "assets/gohar green city/OIP.webp"
     ],
     description:
-      "3-Year easy installment plan by a Grade-A Karachi developer in DHA Phase 8. Featuring sky lounges, indoor heated pool, padel tennis court, children's daycare, and EV charging bays.",
+      "KN Gohar Green City is in Malir, Karachi, behind Malir Court. Houses and flats are advertised for sale. Recent public asking listings checked on November 20, 2026 show 80 Sq. Yd. houses around PKR 1.4-1.7 Crore, 120 Sq. Yd. houses around PKR 2.0-2.2 Crore, and flats from 44-98 Sq. Yd. around PKR 46 Lakh-1.1 Crore. Flat prices vary by size and layout: recent listings include 1-bed units around PKR 46 Lakh, 2-bed units around PKR 60-80 Lakh, and a 3-bed unit around PKR 1.1 Crore. These are advertised asking prices, not completed-sale data or a formal valuation; actual prices and availability vary by unit, floor, condition, and transfer status.",
     amenities: [
-      "36-Month Easy Installment Plan",
-      "SBCA & DHA Approved Project",
-      "Indoor Heated Pool & Spa",
-      "Padel Court & Jogging Track",
-      "EV Charging Stations",
-      "Smart Home Automation"
+      "80 Sq. Yd. Houses: Recent Asking Prices PKR 1.4-1.7 Crore",
+      "120 Sq. Yd. Houses: Recent Asking Prices PKR 2.0-2.2 Crore",
+      "Flats: 44-98 Sq. Yd., Recent Asking Prices PKR 46 Lakh-1.1 Crore",
+      "1-Bed Flats Around PKR 46 Lakh",
+      "2-Bed Flats Around PKR 60-80 Lakh",
+      "3-Bed Flats Around PKR 1.1 Crore",
+      "Behind Malir Court",
+      "Gated / Boundary-Wall Community (Advertised in Listings)",
+      "24/7 Security (Advertised in Listings)",
+      "Utility and Transfer Details Vary by Individual Unit"
     ],
+    amenitiesIntro:
+      "Listings and facilities vary by unit; confirm current price, utilities, and transfer status before purchase.",
     agent: {
-      name: "Ayesha Zuberi",
+      name: "Irfan Ullah Khan",
       agency: "Upright Smart Solution",
-      phone: "+92 301 8220011",
-      whatsapp: "923018220011",
+      phone: "+92 332 3438045",
+      whatsapp: "923323438045",
       verified: true
     }
   },
@@ -703,11 +776,11 @@ function renderPropertyCard(prop) {
          <span class="text-xs font-medium text-slate-600">${prop.baths} Washrooms</span>`
       : `<span class="flex items-center gap-1 text-xs font-medium text-slate-600" title="Bedrooms">
            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-           ${prop.beds} Beds
+           ${prop.bedsLabel || (prop.beds + " Beds")}
          </span>
          <span class="flex items-center gap-1 text-xs font-medium text-slate-600" title="Bathrooms">
            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
-           ${prop.baths} Baths
+           ${prop.bathsLabel || (prop.baths + " Baths")}
          </span>
          <span class="flex items-center gap-1 text-xs font-medium text-slate-600" title="Area Size">
            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
@@ -717,18 +790,36 @@ function renderPropertyCard(prop) {
   const whatsappMessage = encodeURIComponent(
     `Assalam-o-Alaikum, I am interested in "${prop.title}" (${prop.priceFormatted}) in ${prop.subLocation}, listed by Upright Smart Solution.`
   );
+  const cardFeaturesHtml = prop.cardFeatures
+    ? prop.cardFeatures
+        .map((feature) => `<span class="text-[10px] leading-4 font-medium text-slate-600">${feature}</span>`)
+        .join("")
+    : specsHtml;
 
   return `
     <article class="property-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
       <div class="relative h-52 overflow-hidden bg-slate-100">
-        <a href="property-details.html?id=${prop.id}" class="block w-full h-full">
-          <img
-            src="${prop.image}"
-            alt="${prop.title}"
-            loading="lazy"
-            class="property-img w-full h-full object-cover"
-          />
-        </a>
+        ${
+          prop.cardVideo
+            ? `<video
+                 class="property-img w-full h-full object-cover bg-slate-900"
+                 controls
+                 playsinline
+                 preload="metadata"
+                 aria-label="${prop.title} video"
+               >
+                 <source src="${prop.cardVideo}" type="video/mp4" />
+                 Your browser does not support video playback.
+               </video>`
+            : `<a href="property-details.html?id=${prop.id}" class="block w-full h-full">
+                 <img
+                   src="${prop.image}"
+                   alt="${prop.title}"
+                   loading="lazy"
+                   class="property-img w-full h-full object-cover"
+                 />
+               </a>`
+        }
         <!-- Top Badges -->
         <div class="absolute top-3 left-3 flex items-center gap-1.5">
           <span class="${badgeColor} text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md shadow-sm">
@@ -757,25 +848,41 @@ function renderPropertyCard(prop) {
           </svg>
         </button>
         <!-- Property Type Pill -->
-        <span class="absolute bottom-3 left-3 bg-slate-900/75 backdrop-blur-xs text-white text-[11px] font-medium px-2.5 py-1 rounded">
+        <span class="absolute bottom-3 ${prop.cardVideo ? "right-3" : "left-3"} bg-slate-900/75 backdrop-blur-xs text-white text-[11px] font-medium px-2.5 py-1 rounded">
           ${prop.type}
         </span>
       </div>
 
-      <div class="p-4 flex-1 flex flex-col justify-between">
+      <div class="${prop.cardBadges ? "p-2" : "p-4"} flex-1 flex flex-col justify-between">
         <div>
-          <div class="flex items-baseline justify-between gap-2 mb-1">
-            <p class="text-lg font-extrabold text-slate-900">${prop.priceFormatted}</p>
+          <div class="flex items-baseline justify-between gap-2 ${prop.cardFeatures ? "mb-0" : "mb-1"}">
+            <p class="text-lg font-extrabold text-slate-900 ${prop.cardFeatures ? "leading-6" : ""}">${prop.priceFormatted}</p>
             <span class="text-[11px] font-semibold uppercase tracking-wide text-rose-600 bg-rose-50 px-2 py-0.5 rounded">
-              For ${prop.purpose === "rent" ? "Rent" : prop.purpose === "projects" ? "Booking" : "Sale"}
+              ${prop.statusLabel || `For ${prop.purpose === "rent" ? "Rent" : prop.purpose === "projects" ? "Booking" : "Sale"}`}
             </span>
           </div>
           <a href="property-details.html?id=${prop.id}" class="block group">
-            <h3 class="text-base font-bold text-slate-800 group-hover:text-rose-600 transition-colors line-clamp-1">
+            <h3 class="text-base font-bold text-slate-800 group-hover:text-rose-600 transition-colors line-clamp-1 ${prop.cardFeatures ? "leading-5" : ""}">
               ${prop.title}
             </h3>
           </a>
-          <p class="text-xs text-slate-500 mt-1 flex items-center gap-1 line-clamp-1">
+          ${
+            prop.cardBadges
+              ? `<div class="mt-0 flex flex-wrap gap-1">
+                   ${prop.cardBadges
+                     .map((label) => `<span class="text-[9px] leading-3 font-bold text-emerald-700 bg-emerald-50 px-1.5 rounded">${label}</span>`)
+                     .join("")}
+                 </div>`
+              : ""
+          }
+          ${
+            prop.cardHighlights
+              ? `<ul class="mt-0 flex flex-wrap gap-x-2 gap-y-0.5 text-[10px] leading-3 text-slate-600">
+                   ${prop.cardHighlights.map((feature) => `<li>${feature}</li>`).join("")}
+                 </ul>`
+              : ""
+          }
+          <p class="text-xs text-slate-500 ${prop.cardFeatures ? "mt-0 leading-3" : "mt-1"} flex items-center gap-1 line-clamp-1">
             <svg class="w-3.5 h-3.5 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -786,49 +893,31 @@ function renderPropertyCard(prop) {
 
         <div class="mt-4 pt-3 border-t border-slate-100">
           <div class="flex items-center justify-between gap-2 mb-3">
-            ${specsHtml}
+            ${prop.cardFeatures ? `<div class="grid grid-cols-3 gap-1 w-full">${cardFeaturesHtml}</div>` : cardFeaturesHtml}
           </div>
           <!-- Quick Call & WhatsApp Actions -->
           <div class="grid grid-cols-2 gap-2">
             <a
-              href="tel:${prop.agent.phone.replace(/\s+/g, "")}"
-              onclick="showToast('Calling ${prop.agent.name}: ${prop.agent.phone}')"
+              href="tel:${USS_PHONE_IRFAN}"
+              onclick="showToast('Calling Irfan Ullah Khan: 0332 3438045')"
               class="col-span-2 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:border-rose-600 hover:bg-rose-50 hover:text-rose-600 text-slate-700 text-xs font-bold transition-all"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
               </svg>
-              Call for Details
+              Call Irfan Ullah Khan: 0332 3438045
             </a>
             <a
               href="https://wa.me/${USS_WHATSAPP_JAHANGIR}?text=${whatsappMessage}"
               target="_blank"
               rel="noopener noreferrer"
-              title="WhatsApp Jahangir: 0317 2594192"
-              class="min-w-0 flex items-center justify-center gap-2 py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm hover:shadow-md transition-all"
+              title="WhatsApp Jahangir"
+              class="col-span-2 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm hover:shadow-md transition-all"
             >
               <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12.04 2a9.9 9.9 0 00-8.48 15.06L2.1 22l5.1-1.34A9.99 9.99 0 1012.04 2zm0 18.2a8.2 8.2 0 01-4.18-1.14l-.3-.18-3.03.8.81-2.96-.19-.31A8.2 8.2 0 1112.04 20.2zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.56.13-.16.25-.64.79-.78.96-.14.16-.29.18-.53.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.22-1.46-1.37-1.71-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.47c-.16 0-.43.06-.65.31-.23.25-.87.85-.87 2.08 0 1.22.89 2.4 1.02 2.56.12.16 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.17.21-.58.21-1.07.15-1.17-.07-.1-.23-.16-.48-.29z"/>
               </svg>
-              <span class="min-w-0 text-left leading-tight">
-                <span class="block text-[10px] uppercase tracking-wide text-emerald-100">WhatsApp</span>
-                <span class="block text-xs font-bold truncate">Jahangir</span>
-              </span>
-            </a>
-            <a
-              href="https://wa.me/${USS_WHATSAPP_SECOND}?text=${whatsappMessage}"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="WhatsApp Irfan Ullah Khan: 0332 3438045"
-              class="min-w-0 flex items-center justify-center gap-2 py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm hover:shadow-md transition-all"
-            >
-              <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12.04 2a9.9 9.9 0 00-8.48 15.06L2.1 22l5.1-1.34A9.99 9.99 0 1012.04 2zm0 18.2a8.2 8.2 0 01-4.18-1.14l-.3-.18-3.03.8.81-2.96-.19-.31A8.2 8.2 0 1112.04 20.2zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.56.13-.16.25-.64.79-.78.96-.14.16-.29.18-.53.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.22-1.46-1.37-1.71-.14-.25-.01-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.47c-.16 0-.43.06-.65.31-.23.25-.87.85-.87 2.08 0 1.22.89 2.4 1.02 2.56.12.16 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.17.21-.58.21-1.07.15-1.17-.07-.1-.23-.16-.48-.29z"/>
-              </svg>
-              <span class="min-w-0 text-left leading-tight">
-                <span class="block text-[10px] uppercase tracking-wide text-emerald-100">WhatsApp</span>
-                <span class="block text-[11px] font-bold leading-4">Irfan Ullah Khan</span>
-              </span>
+              <span class="text-xs font-bold">WhatsApp</span>
             </a>
           </div>
         </div>
@@ -855,21 +944,22 @@ function filterKarachiProperties({
     if (onlyFavorites && !favs.includes(item.id)) return false;
     if (purpose && purpose !== "all" && item.purpose !== purpose) return false;
     if (area && area !== "all" && item.area !== area) return false;
-    if (type && type !== "all" && item.type !== type) return false;
+    const itemTypes = item.types || [item.type];
+    if (type && type !== "all" && !itemTypes.includes(type)) return false;
     if (size && size !== "all" && item.sizeCategory !== size) return false;
 
     if (maxBudget && maxBudget !== "all") {
       const limit = Number(maxBudget);
-      if (!isNaN(limit) && item.pricePKR > limit) return false;
+      if (!isNaN(limit) && (item.pricePKR === null || item.pricePKR > limit)) return false;
     }
 
     return true;
   });
 
   if (sortBy === "price-asc") {
-    results.sort((a, b) => a.pricePKR - b.pricePKR);
+    results.sort((a, b) => (a.pricePKR ?? Infinity) - (b.pricePKR ?? Infinity));
   } else if (sortBy === "price-desc") {
-    results.sort((a, b) => b.pricePKR - a.pricePKR);
+    results.sort((a, b) => (b.pricePKR ?? -Infinity) - (a.pricePKR ?? -Infinity));
   } else {
     // Featured first
     results.sort((a, b) => (b.badge === "Featured" ? 1 : 0) - (a.badge === "Featured" ? 1 : 0));
@@ -889,6 +979,13 @@ function initHomePage() {
   // Render Featured Properties (first 6)
   if (featuredGrid) {
     const initialList = KARACHI_PROPERTIES.slice(0, 6);
+    const goharGreenCityIndex = KARACHI_PROPERTIES.findIndex(
+      (property) => property.id === "khi-109"
+    );
+    if (goharGreenCityIndex === -1) {
+      throw new Error("Missing Gohar Green City listing for featured properties.");
+    }
+    initialList[2] = KARACHI_PROPERTIES[goharGreenCityIndex];
     featuredGrid.innerHTML = initialList.map(renderPropertyCard).join("");
   }
 
@@ -1115,15 +1212,29 @@ function initPropertyDetailsPage() {
   document.getElementById("detail-title").textContent = property.title;
   document.getElementById("detail-location").textContent = property.subLocation;
   document.getElementById("detail-price").textContent = property.priceFormatted;
+  const detailPriceLabel = document.getElementById("detail-price-label");
+  if (detailPriceLabel) {
+    detailPriceLabel.textContent = property.priceLabel || "Demand Price";
+  }
   document.getElementById("detail-badge").textContent = property.badge;
+  const detailVerifiedBadge = document.getElementById("detail-verified-badge");
+  if (detailVerifiedBadge) {
+    detailVerifiedBadge.classList.toggle("hidden", !property.verified);
+  }
   document.getElementById("detail-type").textContent = property.type;
   document.getElementById("detail-size").textContent = property.sizeText;
   document.getElementById("detail-beds").textContent =
-    property.beds > 0 ? `${property.beds} Bedrooms` : "N/A";
+    property.bedsLabel || (property.beds > 0 ? `${property.beds} Bedrooms` : "N/A");
   document.getElementById("detail-baths").textContent =
-    property.baths > 0 ? `${property.baths} Bathrooms` : "Commercial";
+    property.bathsLabel ||
+    (property.baths > 0
+      ? `${property.baths} Bathrooms`
+      : property.type === "Commercial"
+      ? "Commercial"
+      : "Not specified");
   document.getElementById("detail-facing").textContent = property.facing;
-  document.getElementById("detail-year").textContent = property.yearBuilt;
+  document.getElementById("detail-year").textContent =
+    property.yearBuilt || "Not specified";
   document.getElementById("detail-description").textContent = property.description;
 
   // Favorite button on details page
@@ -1137,21 +1248,51 @@ function initPropertyDetailsPage() {
   const mainImg = document.getElementById("gallery-main-img");
   const thumbsWrap = document.getElementById("gallery-thumbs");
   if (mainImg && thumbsWrap) {
-    mainImg.src = property.gallery[0];
     mainImg.alt = property.title;
+    const galleryImages = property.gallery || [];
+    mainImg.parentElement.classList.toggle("hidden", galleryImages.length === 0);
+    thumbsWrap.classList.toggle("hidden", galleryImages.length === 0);
+    if (galleryImages.length > 0) {
+      mainImg.src = galleryImages[0];
+      thumbsWrap.innerHTML = galleryImages
+        .map(
+          (imgUrl, index) => `
+          <button
+            type="button"
+            onclick="selectGalleryImage('${imgUrl}', this)"
+            class="gallery-thumb relative h-20 rounded-xl overflow-hidden border-2 ${
+              index === 0 ? "border-rose-600" : "border-transparent opacity-75 hover:opacity-100"
+            } transition-all"
+          >
+            <img src="${imgUrl}" alt="View ${index + 1}" class="w-full h-full object-cover" />
+          </button>
+        `
+        )
+        .join("");
+    } else {
+      thumbsWrap.innerHTML = "";
+    }
+  }
 
-    thumbsWrap.innerHTML = property.gallery
+  const videosWrap = document.getElementById("gallery-videos");
+  const videosList = document.getElementById("gallery-video-list");
+  if (videosWrap && videosList) {
+    const videos = property.videos || [];
+    videosWrap.classList.toggle("hidden", videos.length === 0);
+    videosList.innerHTML = videos
       .map(
-        (imgUrl, index) => `
-        <button
-          type="button"
-          onclick="selectGalleryImage('${imgUrl}', this)"
-          class="gallery-thumb relative h-20 rounded-xl overflow-hidden border-2 ${
-            index === 0 ? "border-rose-600" : "border-transparent opacity-75 hover:opacity-100"
-          } transition-all"
+        (videoUrl, index) => `
+        <video
+          class="w-full aspect-video rounded-xl bg-slate-900 object-cover"
+          controls
+          playsinline
+          preload="metadata"
+          ${property.image ? `poster="${property.image}"` : ""}
+          aria-label="${property.title} video ${index + 1}"
         >
-          <img src="${imgUrl}" alt="View ${index + 1}" class="w-full h-full object-cover" />
-        </button>
+          <source src="${videoUrl}" type="video/mp4" />
+          Your browser does not support video playback.
+        </video>
       `
       )
       .join("");
@@ -1171,6 +1312,10 @@ function initPropertyDetailsPage() {
 
   // Amenities Checklist
   const amenitiesList = document.getElementById("detail-amenities");
+  const amenitiesIntro = document.getElementById("detail-amenities-intro");
+  if (amenitiesIntro && property.amenitiesIntro) {
+    amenitiesIntro.textContent = property.amenitiesIntro;
+  }
   if (amenitiesList) {
     amenitiesList.innerHTML = property.amenities
       .map(
@@ -1220,10 +1365,17 @@ function initPropertyDetailsPage() {
     });
   }
 
+  const mortgageCalculator = document.getElementById("mortgage-calculator");
+  if (mortgageCalculator) {
+    mortgageCalculator.classList.toggle("hidden", property.pricePKR === null);
+  }
+
   // Interactive PKR Mortgage Calculator
-  const defaultPropertyPrice =
-    property.purpose === "rent" ? 45000000 : property.pricePKR;
-  initMortgageCalculator(defaultPropertyPrice);
+  if (property.pricePKR !== null) {
+    const defaultPropertyPrice =
+      property.purpose === "rent" ? 45000000 : property.pricePKR;
+    initMortgageCalculator(defaultPropertyPrice);
+  }
 }
 
 function initMortgageCalculator(initialPricePKR) {
@@ -1283,6 +1435,21 @@ function initMortgageCalculator(initialPricePKR) {
 // ==========================================================================
 // 9. BOOTSTRAP ON DOM CONTENT LOADED
 // ==========================================================================
+// ==========================================================================
+// 10. SUPABASE & FORM SUBMISSIONS
+// ==========================================================================
+const SUPABASE_URL = 'https://gkstvvtutgtttfgdtujz.supabase.co';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY_HERE'; // REPLACE WITH YOUR ACTUAL KEY
+
+const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+async function submitPropertyToSupabase(formData) {
+  if (!supabaseClient || SUPABASE_ANON_KEY === 'YOUR_SUPABASE_ANON_KEY_HERE') {
+    return { error: 'Not Configured' };
+  }
+  return await supabaseClient.from('property_submissions').insert([formData]);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   // Mobile Navigation Drawer Toggle
   const mobileMenuBtn = document.getElementById("mobile-menu-btn");
@@ -1298,19 +1465,49 @@ document.addEventListener("DOMContentLoaded", () => {
   if (authForm) {
     authForm.addEventListener("submit", (e) => {
       e.preventDefault();
+      showToast("Account created / Signed in successfully!");
       closeModal("auth-modal");
-      showToast("Welcome to Upright Smart Solution! You are now signed in.");
+      authForm.reset();
     });
   }
 
-  // Add Property Modal Form Submission
+  // Add Property Modal Form Submission (Supabase Integrated)
   const addPropForm = document.getElementById("add-property-form");
   if (addPropForm) {
-    addPropForm.addEventListener("submit", (e) => {
+    addPropForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      closeModal("add-property-modal");
-      showToast("Your Karachi property has been submitted for verification!");
-      addPropForm.reset();
+      
+      const formData = {
+        purpose: addPropForm.querySelector('select:nth-of-type(1)').value,
+        property_type: addPropForm.querySelector('select:nth-of-type(2)').value,
+        area: addPropForm.querySelector('select:nth-of-type(3)').value,
+        price: addPropForm.querySelectorAll('input')[0].value,
+        size: addPropForm.querySelectorAll('input')[1].value,
+        contact_number: addPropForm.querySelectorAll('input')[2].value
+      };
+
+      showToast("Submitting your property...");
+
+      const { error } = await submitPropertyToSupabase(formData);
+
+      if (error && error !== 'Not Configured') {
+        showToast("Database Error. Please try again later.");
+        console.error("Supabase Error:", error);
+      } else {
+        showToast("Your Karachi property has been submitted for verification!");
+        closeModal("add-property-modal");
+        addPropForm.reset();
+      }
+    });
+  }
+
+  // Agent Inquiry Form Submission
+  const inquiryForm = document.getElementById("agent-inquiry-form");
+  if (inquiryForm) {
+    inquiryForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      showToast("Inquiry sent! Our agent will contact you on WhatsApp.");
+      inquiryForm.reset();
     });
   }
 
