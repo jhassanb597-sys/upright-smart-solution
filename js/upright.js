@@ -868,7 +868,7 @@ function renderPropertyCard(prop) {
 
       <div class="${prop.cardBadges ? "p-2" : "p-4"} flex-1 flex flex-col justify-between">
         <div>
-          <div class="flex items-baseline justify-between gap-2 ${prop.cardFeatures ? "mb-0" : "mb-1"}">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 ${prop.cardFeatures ? "mb-0" : "mb-1"}">
             <p class="text-lg font-extrabold text-slate-900 ${prop.cardFeatures ? "leading-6" : ""}">${prop.priceFormatted}</p>
             <span class="text-[11px] font-semibold uppercase tracking-wide text-rose-600 bg-rose-50 px-2 py-0.5 rounded">
               ${prop.statusLabel || `For ${prop.purpose === "rent" ? "Rent" : prop.purpose === "projects" ? "Booking" : "Sale"}`}
