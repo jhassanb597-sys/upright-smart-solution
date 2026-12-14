@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Review and moderate user-submitted properties for Upright Smart Solution." />
+  <title>Admin Dashboard | Upright Smart Solution</title>
+  <link rel="icon" type="image/png" href="assets/upright-smart-solution-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen bg-[#F8F9FA] text-slate-800 antialiased">
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+      <a href="index.html" class="flex items-center gap-3">
+        <img src="assets/upright-smart-solution-logo.png" alt="Upright Smart Solution" class="h-10 w-auto" />
+        <span class="brand-name text-lg font-extrabold text-rose-600">Upright Smart Solution</span>
+      </a>
+      <nav class="flex items-center gap-3 text-sm font-semibold">
+        <a href="user-dashboard.html" class="text-slate-600 hover:text-rose-600">User dashboard</a>
+        <button type="button" data-sign-out class="rounded-xl border border-slate-300 px-4 py-2 hover:border-rose-600 hover:text-rose-600">Sign out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main data-admin-dashboard class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <section class="mb-8 rounded-3xl bg-slate-900 px-6 py-8 text-white sm:px-10">
+      <p class="text-sm font-bold uppercase tracking-wider text-rose-300">Administration</p>
+      <h1 class="mt-2 text-3xl font-extrabold">Property review dashboard</h1>
+      <p class="mt-2 text-slate-300">Review user-submitted Karachi listings. Only accounts assigned the trusted admin role can access this data.</p>
+    </section>
+
+    <div id="admin-dashboard-state" class="mb-6"></div>
+    <div id="admin-dashboard-body" class="hidden space-y-8">
+      <section class="grid gap-4 sm:grid-cols-3">
+        <article class="rounded-2xl border border-slate-200 bg-white p-6">
+          <p class="text-sm font-semibold text-slate-500">Total submissions</p>
+          <p id="admin-total-count" class="mt-2 text-3xl font-extrabold text-slate-900">0</p>
+        </article>
+        <article class="rounded-2xl border border-slate-200 bg-white p-6">
+          <p class="text-sm font-semibold text-slate-500">Awaiting review</p>
+          <p id="admin-pending-count" class="mt-2 text-3xl font-extrabold text-amber-600">0</p>
+        </article>
+        <article class="rounded-2xl border border-slate-200 bg-white p-6">
+          <p class="text-sm font-semibold text-slate-500">Reviewed</p>
+          <p id="admin-reviewed-count" class="mt-2 text-3xl font-extrabold text-emerald-600">0</p>
+        </article>
+      </section>
+
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <div class="mb-5">
+          <h2 class="text-xl font-extrabold text-slate-900">Submitted properties</h2>
+          <p class="mt-1 text-sm text-slate-500">Approving or rejecting a submission records the decision and optional note.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[700px] text-left text-sm">
+            <thead><tr class="border-b text-xs uppercase text-slate-500"><th class="py-3 pr-4">Listing details</th><th class="py-3 pr-4">Status</th><th class="py-3">Review action</th></tr></thead>
+            <tbody id="admin-submissions"><tr><td colspan="3" class="py-8 text-center text-sm text-slate-500">Loading submissions…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/supabase-config.js"></script>
+  <script src="js/upright.js"></script>
+  <script src="js/account.js"></script>
+</body>
+</html>

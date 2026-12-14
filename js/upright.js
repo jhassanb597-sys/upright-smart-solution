@@ -649,6 +649,8 @@ const KARACHI_AREA_GUIDES = [
   }
 ];
 
+window.USS_PROPERTIES = KARACHI_PROPERTIES;
+
 // ==========================================================================
 // 2. STATE & LOCALSTORAGE FAVORITES MANAGEMENT
 // ==========================================================================
@@ -672,7 +674,7 @@ function saveFavorites(favIds) {
   }
 }
 
-function toggleFavorite(propertyId, event) {
+async function toggleFavorite(propertyId, event) {
   if (event) {
     event.preventDefault();
     event.stopPropagation();
@@ -690,6 +692,23 @@ function toggleFavorite(propertyId, event) {
 
   saveFavorites(favs);
   updateFavoriteUI();
+  const account = window.USSAccount;
+  try {
+    if (account && account.isSignedIn()) {
+      await account.syncFavorite(propertyId, added);
+    }
+  } catch (error) {
+    if (added) {
+      saveFavorites(favs.filter((id) => id !== propertyId));
+    } else {
+      saveFavorites([...favs, propertyId]);
+    }
+    updateFavoriteUI();
+    console.error("Unable to sync saved property", error);
+    showToast("Could not update your saved properties. Please try again.");
+    return;
+  }
+
   showToast(
     added
       ? "Property saved to your Karachi Shortlist"
@@ -1451,16 +1470,24 @@ function initMortgageCalculator(initialPricePKR) {
 // ==========================================================================
 // 10. SUPABASE & FORM SUBMISSIONS
 // ==========================================================================
-const SUPABASE_URL = 'https://gkstvvtutgtttfgdtujz.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY_HERE'; // REPLACE WITH YOUR ACTUAL KEY
-
-const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const supabaseConfig = window.USS_SUPABASE_CONFIG;
+const supabaseConfigured = Boolean(
+  window.supabase &&
+  supabaseConfig &&
+  supabaseConfig.url &&
+  supabaseConfig.anonKey &&
+  supabaseConfig.anonKey !== "YOUR_SUPABASE_ANON_KEY_HERE"
+);
+const supabaseClient = supabaseConfigured
+  ? window.supabase.createClient(supabaseConfig.url, supabaseConfig.anonKey)
+  : null;
+window.ussSupabaseClient = supabaseClient;
 
 async function submitPropertyToSupabase(formData) {
-  if (!supabaseClient || SUPABASE_ANON_KEY === 'YOUR_SUPABASE_ANON_KEY_HERE') {
-    return { error: 'Not Configured' };
+  if (!supabaseClient) {
+    throw new Error("Supabase is not configured. Add the public anon key in js/supabase-config.js.");
   }
-  return await supabaseClient.from('property_submissions').insert([formData]);
+  return supabaseClient.from("property_submissions").insert(formData);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -1473,43 +1500,38 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Auth Modal Form Submission
-  const authForm = document.getElementById("auth-modal-form");
-  if (authForm) {
-    authForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      showToast("Account created / Signed in successfully!");
-      closeModal("auth-modal");
-      authForm.reset();
-    });
-  }
-
-  // Add Property Modal Form Submission (Supabase Integrated)
+  // Add Property Modal Form Submission
   const addPropForm = document.getElementById("add-property-form");
   if (addPropForm) {
     addPropForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      
+
+      const selects = addPropForm.querySelectorAll("select");
+      const inputs = addPropForm.querySelectorAll("input");
       const formData = {
-        purpose: addPropForm.querySelector('select:nth-of-type(1)').value,
-        property_type: addPropForm.querySelector('select:nth-of-type(2)').value,
-        area: addPropForm.querySelector('select:nth-of-type(3)').value,
-        price: addPropForm.querySelectorAll('input')[0].value,
-        size: addPropForm.querySelectorAll('input')[1].value,
-        contact_number: addPropForm.querySelectorAll('input')[2].value
+        purpose: selects[0].value === "Sell" ? "sell" : "rent_out",
+        property_type: selects[1].value,
+        area: selects[2].value,
+        price: inputs[1].value.trim(),
+        size: inputs[2].value.trim(),
+        contact_number: inputs[3].value.trim()
       };
 
-      showToast("Submitting your property...");
-
-      const { error } = await submitPropertyToSupabase(formData);
-
-      if (error && error !== 'Not Configured') {
-        showToast("Database Error. Please try again later.");
-        console.error("Supabase Error:", error);
-      } else {
-        showToast("Your Karachi property has been submitted for verification!");
+      const submitButton = addPropForm.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      submitButton.textContent = "Submitting...";
+      try {
+        const { error } = await submitPropertyToSupabase(formData);
+        if (error) throw error;
+        showToast("Your property was submitted for admin review.");
         closeModal("add-property-modal");
         addPropForm.reset();
+      } catch (error) {
+        console.error("Unable to submit property", error);
+        showToast(error.message || "Unable to submit property. Please try again.");
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Submit Property for Verification";
       }
     });
   }
