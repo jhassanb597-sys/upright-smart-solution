@@ -1508,7 +1508,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const selects = addPropForm.querySelectorAll("select");
       const inputs = addPropForm.querySelectorAll("input");
+      const currentUser = window.USSAccount?.getCurrentUser();
       const formData = {
+        title: inputs[0].value.trim(),
         purpose: selects[0].value === "Sell" ? "sell" : "rent_out",
         property_type: selects[1].value,
         area: selects[2].value,
@@ -1516,6 +1518,7 @@ document.addEventListener("DOMContentLoaded", () => {
         size: inputs[2].value.trim(),
         contact_number: inputs[3].value.trim()
       };
+      if (currentUser) formData.submitted_by = currentUser.id;
 
       const submitButton = addPropForm.querySelector('button[type="submit"]');
       submitButton.disabled = true;

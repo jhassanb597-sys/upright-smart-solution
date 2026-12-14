@@ -298,7 +298,7 @@
       document.getElementById("dashboard-favorite-count").textContent = String(saved.length);
 
       const { data: submissions, error } = await client
-        .from("user_property_submissions")
+        .from("property_submissions")
         .select("id,title,area,status,created_at")
         .eq("submitted_by", currentUser.id)
         .order("created_at", { ascending: false });
@@ -344,7 +344,7 @@
 
   async function reviewSubmission(id, status, note) {
     const { error } = await client
-      .from("user_property_submissions")
+      .from("property_submissions")
       .update({
         status,
         admin_note: note || null,
@@ -385,7 +385,7 @@
     body.classList.remove("hidden");
     try {
       const { data: submissions, error } = await client
-        .from("user_property_submissions")
+        .from("property_submissions")
         .select("id,submitted_by,title,purpose,property_type,area,price,size,contact_number,status,admin_note,created_at")
         .order("created_at", { ascending: false });
       if (error) throw error;
