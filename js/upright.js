@@ -784,8 +784,36 @@ function closeModal(modalId) {
 // ==========================================================================
 // 4. PROPERTY CARD COMPONENT RENDERER
 // ==========================================================================
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
 function renderPropertyCard(prop) {
   const isFav = getFavorites().includes(prop.id);
+  const safeId = encodeURIComponent(prop.id);
+  const safeTitle = escapeHTML(prop.title);
+  const safePrice = escapeHTML(prop.priceFormatted);
+  const safeSize = escapeHTML(prop.sizeText);
+  const safeType = escapeHTML(prop.type);
+  const safeLocation = escapeHTML(prop.subLocation);
+  const safeBadge = escapeHTML(prop.badge);
+  const callPhone = prop.isUserSubmission
+    ? String(prop.agent?.phone || "")
+    : USS_PHONE_IRFAN;
+  const callPhoneHref = callPhone.replace(/[^\d+]/g, "");
+  const agentName = escapeHTML(prop.agent?.name || "Irfan Ullah Khan");
+  const whatsappNumber = prop.isUserSubmission
+    ? String(prop.agent?.whatsapp || "").replace(/\D/g, "")
+    : USS_WHATSAPP_JAHANGIR;
+  const callLabel = prop.isUserSubmission
+    ? `Call ${agentName}: ${escapeHTML(callPhone)}`
+    : "Call Irfan Ullah Khan: 0332 3438045";
   const badgeColor =
     prop.badge === "Featured"
       ? "bg-rose-600 text-white"
@@ -797,13 +825,13 @@ function renderPropertyCard(prop) {
     prop.type === "Plot"
       ? `<span class="flex items-center gap-1.5 text-xs font-medium text-slate-600">
            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
-           ${prop.sizeText}
+           ${safeSize}
          </span>
          <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Leased Plot</span>`
       : prop.type === "Commercial"
       ? `<span class="flex items-center gap-1.5 text-xs font-medium text-slate-600">
            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-           ${prop.sizeText}
+           ${safeSize}
          </span>
          <span class="text-xs font-medium text-slate-600">${prop.baths} Washrooms</span>`
       : `<span class="flex items-center gap-1 text-xs font-medium text-slate-600" title="Bedrooms">
@@ -816,7 +844,7 @@ function renderPropertyCard(prop) {
          </span>
          <span class="flex items-center gap-1 text-xs font-medium text-slate-600" title="Area Size">
            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
-           ${prop.sizeText}
+           ${safeSize}
          </span>`;
 
   const whatsappMessage = encodeURIComponent(
@@ -838,15 +866,15 @@ function renderPropertyCard(prop) {
                  controls
                  playsinline
                  preload="metadata"
-                 aria-label="${prop.title} video"
+                 aria-label="${safeTitle} video"
                >
                  <source src="${prop.cardVideo}" type="video/mp4" />
                  Your browser does not support video playback.
                </video>`
-            : `<a href="property-details.html?id=${prop.id}" class="block w-full h-full">
+            : `<a href="property-details.html?id=${safeId}" class="block w-full h-full">
                  <img
                    src="${prop.image}"
-                   alt="${prop.title}"
+                   alt="${safeTitle}"
                    loading="lazy"
                    class="property-img w-full h-full object-cover"
                  />
@@ -855,7 +883,7 @@ function renderPropertyCard(prop) {
         <!-- Top Badges -->
         <div class="absolute top-3 left-3 flex items-center gap-1.5">
           <span class="${badgeColor} text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md shadow-sm">
-            ${prop.badge}
+            ${safeBadge}
           </span>
           ${
             prop.verified
@@ -869,8 +897,8 @@ function renderPropertyCard(prop) {
         <!-- Favorite Heart Button -->
         <button
           type="button"
-          data-fav-id="${prop.id}"
-          onclick="toggleFavorite('${prop.id}', event)"
+          data-fav-id="${safeId}"
+          onclick="toggleFavorite('${safeId}', event)"
           aria-label="Save property"
           aria-pressed="${isFav}"
           class="fav-btn ${isFav ? "is-favorite" : ""} absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-slate-700 shadow-md flex items-center justify-center"
@@ -881,21 +909,21 @@ function renderPropertyCard(prop) {
         </button>
         <!-- Property Type Pill -->
         <span class="absolute bottom-3 ${prop.cardVideo ? "right-3" : "left-3"} bg-slate-900/75 backdrop-blur-xs text-white text-[11px] font-medium px-2.5 py-1 rounded">
-          ${prop.type}
+          ${safeType}
         </span>
       </div>
 
       <div class="${prop.cardBadges ? "p-2" : "p-4"} flex-1 flex flex-col justify-between">
         <div>
           <div class="flex flex-wrap items-baseline justify-between gap-2 ${prop.cardFeatures ? "mb-0" : "mb-1"}">
-            <p class="text-lg font-extrabold text-slate-900 ${prop.cardFeatures ? "leading-6" : ""}">${prop.priceFormatted}</p>
+            <p class="text-lg font-extrabold text-slate-900 ${prop.cardFeatures ? "leading-6" : ""}">${safePrice}</p>
             <span class="text-[11px] font-semibold uppercase tracking-wide text-rose-600 bg-rose-50 px-2 py-0.5 rounded">
-              ${prop.statusLabel || `For ${prop.purpose === "rent" ? "Rent" : prop.purpose === "projects" ? "Booking" : "Sale"}`}
+              ${escapeHTML(prop.statusLabel || `For ${prop.purpose === "rent" ? "Rent" : prop.purpose === "projects" ? "Booking" : "Sale"}`)}
             </span>
           </div>
-          <a href="property-details.html?id=${prop.id}" class="block group">
+          <a href="property-details.html?id=${safeId}" class="block group">
             <h3 class="text-base font-bold text-slate-800 group-hover:text-rose-600 transition-colors line-clamp-1 ${prop.cardFeatures ? "leading-5" : ""}">
-              ${prop.title}
+              ${safeTitle}
             </h3>
           </a>
           ${
@@ -919,7 +947,7 @@ function renderPropertyCard(prop) {
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
             </svg>
-            <span>${prop.subLocation}</span>
+            <span>${safeLocation}</span>
           </p>
         </div>
 
@@ -930,17 +958,17 @@ function renderPropertyCard(prop) {
           <!-- Quick Call & WhatsApp Actions -->
           <div class="grid grid-cols-2 gap-2">
             <a
-              href="tel:${USS_PHONE_IRFAN}"
-              onclick="showToast('Calling Irfan Ullah Khan: 0332 3438045')"
+              href="tel:${callPhoneHref}"
+              onclick="${prop.isUserSubmission ? "showToast('Calling property owner/agent')" : "showToast('Calling Irfan Ullah Khan: 0332 3438045')"}"
               class="col-span-2 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:border-rose-600 hover:bg-rose-50 hover:text-rose-600 text-slate-700 text-xs font-bold transition-all"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
               </svg>
-              Call Irfan Ullah Khan: 0332 3438045
+              ${callLabel}
             </a>
             <a
-              href="https://wa.me/${USS_WHATSAPP_JAHANGIR}?text=${whatsappMessage}"
+              href="https://wa.me/${whatsappNumber}?text=${whatsappMessage}"
               target="_blank"
               rel="noopener noreferrer"
               title="WhatsApp Jahangir"
@@ -978,7 +1006,12 @@ function filterKarachiProperties({
     if (area && area !== "all" && item.area !== area) return false;
     const itemTypes = item.types || [item.type];
     if (type && type !== "all" && !itemTypes.includes(type)) return false;
-    if (size && size !== "all" && item.sizeCategory !== size) return false;
+    if (
+      size &&
+      size !== "all" &&
+      item.sizeCategory !== "all" &&
+      item.sizeCategory !== size
+    ) return false;
 
     if (maxBudget && maxBudget !== "all") {
       const limit = Number(maxBudget);
@@ -1008,7 +1041,7 @@ function initHomePage() {
   const areaGuidesGrid = document.getElementById("area-guides-grid");
   const heroSearchForm = document.getElementById("hero-search-form");
 
-  // Render Featured Properties (first 6)
+  // Render featured listings followed by the newest approved submissions.
   if (featuredGrid) {
     const initialList = KARACHI_PROPERTIES.slice(0, 6);
     const goharGreenCityIndex = KARACHI_PROPERTIES.findIndex(
@@ -1018,6 +1051,9 @@ function initHomePage() {
       throw new Error("Missing Gohar Green City listing for featured properties.");
     }
     initialList[2] = KARACHI_PROPERTIES[goharGreenCityIndex];
+    initialList.push(
+      ...KARACHI_PROPERTIES.filter((property) => property.isUserSubmission).slice(0, 3)
+    );
     featuredGrid.innerHTML = initialList.map(renderPropertyCard).join("");
   }
 
@@ -1128,6 +1164,20 @@ function initListingsPage() {
   const favOnlyEl = document.getElementById("filter-favorites-only");
   const countEl = document.getElementById("results-count");
   const activeTitleEl = document.getElementById("listings-heading");
+
+  if (areaEl) {
+    const knownAreas = new Set(
+      Array.from(areaEl.options, (option) => option.value)
+    );
+    KARACHI_PROPERTIES.filter((property) => property.isUserSubmission).forEach((property) => {
+      if (knownAreas.has(property.area)) return;
+      const option = document.createElement("option");
+      option.value = property.area;
+      option.textContent = property.area;
+      areaEl.appendChild(option);
+      knownAreas.add(property.area);
+    });
+  }
 
   // Hydrate controls from URL query string
   if (urlParams.get("purpose") && purposeEl) purposeEl.value = urlParams.get("purpose");
@@ -1380,10 +1430,16 @@ function initPropertyDetailsPage() {
       `Assalam-o-Alaikum ${property.agent.name}, I found your listing "${property.title}" (${property.priceFormatted}) in ${property.area} through Upright Smart Solution.`
     );
     if (waJahangirLink) {
-      waJahangirLink.href = `https://wa.me/${USS_WHATSAPP_JAHANGIR}?text=${msg}`;
+      const phone = property.isUserSubmission
+        ? property.agent.whatsapp
+        : USS_WHATSAPP_JAHANGIR;
+      waJahangirLink.href = `https://wa.me/${phone}?text=${msg}`;
     }
     if (waSecondLink) {
-      waSecondLink.href = `https://wa.me/${USS_WHATSAPP_SECOND}?text=${msg}`;
+      const phone = property.isUserSubmission
+        ? property.agent.whatsapp
+        : USS_WHATSAPP_SECOND;
+      waSecondLink.href = `https://wa.me/${phone}?text=${msg}`;
     }
   }
 
@@ -1483,14 +1539,107 @@ const supabaseClient = supabaseConfigured
   : null;
 window.ussSupabaseClient = supabaseClient;
 
-async function submitPropertyToSupabase(formData) {
-  if (!supabaseClient) {
-    throw new Error("Supabase is not configured. Add the public anon key in js/supabase-config.js.");
-  }
-  return supabaseClient.from("property_submissions").insert(formData);
+function parsePriceToPKR(value) {
+  const normalized = String(value)
+    .trim()
+    .toLowerCase()
+    .replace(/,/g, "")
+    .replace(/^(?:pkr|rs\.?)\s*/, "");
+  const match = normalized.match(
+    /^(\d+(?:\.\d+)?)\s*(crores?|cr|lakhs?|lacs?|million|m|thousand|k)?$/
+  );
+  if (!match) return null;
+
+  const multipliers = {
+    crore: 10000000,
+    crores: 10000000,
+    cr: 10000000,
+    lakh: 100000,
+    lakhs: 100000,
+    lac: 100000,
+    lacs: 100000,
+    million: 1000000,
+    m: 1000000,
+    thousand: 1000,
+    k: 1000
+  };
+  const amount = Number(match[1]) * (multipliers[match[2]] || 1);
+  return Number.isSafeInteger(Math.round(amount)) ? Math.round(amount) : null;
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+function mapApprovedSubmission(row) {
+  const pricePKR = parsePriceToPKR(row.price);
+  const area = String(row.area || "Karachi");
+  const contactNumber = String(row.contact_number || "");
+  const imageUrl = String(row.image_url || "").trim();
+  const safeImageUrl = /^(https?:\/\/|\/?assets\/)/i.test(imageUrl) &&
+    !imageUrl.includes("..")
+    ? imageUrl
+    : "assets/modern residency1.jpg";
+  const phoneDigits = contactNumber.replace(/\D/g, "");
+  const whatsapp = phoneDigits.startsWith("0")
+    ? `92${phoneDigits.slice(1)}`
+    : phoneDigits;
+  const type = String(row.property_type || "Property");
+  const sizeText = String(row.size || "Size on request");
+
+  return {
+    id: `submission-${row.id}`,
+    isUserSubmission: true,
+    purpose: row.purpose === "rent_out" || row.purpose === "rent" ? "rent" : "buy",
+    title: String(row.title || "Karachi property"),
+    area,
+    subLocation: `${area}, Karachi`,
+    type,
+    types: [type],
+    pricePKR,
+    priceFormatted: pricePKR === null
+      ? `PKR ${String(row.price || "Price on request")}`
+      : formatPKRShort(pricePKR),
+    sizeText,
+    sizeCategory: "all",
+    beds: 0,
+    baths: 0,
+    bedsLabel: "Details on request",
+    bathsLabel: "Details on request",
+    badge: "Approved",
+    verified: true,
+    yearBuilt: "",
+    facing: "Not specified",
+    image: safeImageUrl,
+    gallery: row.image_url ? [safeImageUrl] : [],
+    description: String(
+      row.description ||
+      `${type} available in ${area}, Karachi. Contact the owner or agent for more details.`
+    ),
+    amenities: ["Contact the owner or agent for details."],
+    agent: {
+      name: "Property owner/agent",
+      agency: "Owner submitted",
+      phone: contactNumber,
+      whatsapp,
+      verified: false
+    }
+  };
+}
+
+async function loadApprovedPropertySubmissions() {
+  const response = await fetch("/api/public/submissions", {
+    headers: { Accept: "application/json" }
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Unable to load approved listings.");
+
+  const existingIds = new Set(
+    KARACHI_PROPERTIES.filter((property) => property.isUserSubmission).map((property) => property.id)
+  );
+  result.data.forEach((row) => {
+    const id = `submission-${row.id}`;
+    if (!existingIds.has(id)) KARACHI_PROPERTIES.push(mapApprovedSubmission(row));
+  });
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
   // Mobile Navigation Drawer Toggle
   const mobileMenuBtn = document.getElementById("mobile-menu-btn");
   const mobileMenu = document.getElementById("mobile-menu");
@@ -1509,24 +1658,47 @@ document.addEventListener("DOMContentLoaded", () => {
       const selects = addPropForm.querySelectorAll("select");
       const inputs = addPropForm.querySelectorAll('input:not(#property-area)');
       const currentUser = window.USSAccount?.getCurrentUser();
+      if (!currentUser) {
+        showToast("Sign in before submitting a property for review.");
+        window.openModal?.("auth-modal");
+        return;
+      }
+      const pricePKR = parsePriceToPKR(inputs[1].value);
+      if (pricePKR === null || pricePKR <= 0) {
+        showToast("Enter a valid PKR price, such as 90 lac or 4.5 Crore.");
+        return;
+      }
       const formData = {
         title: inputs[0].value.trim(),
         purpose: selects[0].value === "Sell" ? "sell" : "rent_out",
         property_type: selects[1].value,
         area: addPropForm.querySelector("#property-area").value.trim(),
-        price: inputs[1].value.trim(),
+        price: pricePKR,
         size: inputs[2].value.trim(),
-        contact_number: inputs[3].value.trim()
+        contact_number: inputs[3].value.trim(),
+        description: addPropForm.querySelector('[name="description"]').value.trim() || null,
+        image_url: addPropForm.querySelector('[name="image_url"]').value.trim() || null
       };
-      if (currentUser) formData.submitted_by = currentUser.id;
 
       const submitButton = addPropForm.querySelector('button[type="submit"]');
       submitButton.disabled = true;
       submitButton.textContent = "Submitting...";
       try {
-        const { error } = await submitPropertyToSupabase(formData);
-        if (error) throw error;
-        showToast("Your property was submitted for admin review.");
+        const { data: sessionData, error: sessionError } =
+          await supabaseClient.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (!sessionData.session) throw new Error("Your session expired. Please sign in again.");
+        const response = await fetch("/api/submissions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${sessionData.session.access_token}`
+          },
+          body: JSON.stringify(formData)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Unable to submit property.");
+        showToast("Request submitted for review. If approved, it will appear on the website.");
         closeModal("add-property-modal");
         addPropForm.reset();
       } catch (error) {
@@ -1547,6 +1719,13 @@ document.addEventListener("DOMContentLoaded", () => {
       showToast("Inquiry sent! Our agent will contact you on WhatsApp.");
       inquiryForm.reset();
     });
+  }
+
+  try {
+    await loadApprovedPropertySubmissions();
+  } catch (error) {
+    console.error("Unable to load approved property submissions", error);
+    showToast("Approved community listings could not be loaded. Please try again later.");
   }
 
   // Run Page-Specific Initializers
