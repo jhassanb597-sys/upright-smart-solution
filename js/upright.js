@@ -1507,13 +1507,13 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
 
       const selects = addPropForm.querySelectorAll("select");
-      const inputs = addPropForm.querySelectorAll("input");
+      const inputs = addPropForm.querySelectorAll('input:not(#property-area)');
       const currentUser = window.USSAccount?.getCurrentUser();
       const formData = {
         title: inputs[0].value.trim(),
         purpose: selects[0].value === "Sell" ? "sell" : "rent_out",
         property_type: selects[1].value,
-        area: selects[2].value,
+        area: addPropForm.querySelector("#property-area").value.trim(),
         price: inputs[1].value.trim(),
         size: inputs[2].value.trim(),
         contact_number: inputs[3].value.trim()

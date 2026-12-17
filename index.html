@@ -641,17 +641,32 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Karachi Area / Society</label>
-          <select class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-rose-600">
-            <option>DHA Karachi</option>
-            <option>Clifton</option>
-            <option>Bahria Town Karachi</option>
-            <option>Gulshan-e-Iqbal</option>
-            <option>PECHS</option>
-            <option>Scheme 33</option>
-            <option>North Nazimabad</option>
-            <option>Malir Cantt</option>
-          </select>
+          <label for="property-area" class="block text-xs font-bold text-slate-700 mb-1">Karachi Area / Society</label>
+          <input id="property-area" type="text" list="karachi-area-suggestions" required placeholder="e.g. DHA Phase 6, Bahria Town, Gulshan-e-Iqbal" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-rose-600" />
+          <datalist id="karachi-area-suggestions">
+            <option value="DHA Karachi"></option>
+            <option value="Clifton"></option>
+            <option value="Bahria Town Karachi"></option>
+            <option value="Gulshan-e-Iqbal"></option>
+            <option value="Gulistan-e-Johar"></option>
+            <option value="PECHS"></option>
+            <option value="Scheme 33"></option>
+            <option value="North Nazimabad"></option>
+            <option value="Malir Cantt"></option>
+            <option value="Malir"></option>
+            <option value="Federal B Area"></option>
+            <option value="Nazimabad"></option>
+            <option value="Korangi"></option>
+            <option value="Landhi"></option>
+            <option value="Shah Faisal Colony"></option>
+            <option value="Defence View"></option>
+            <option value="Gulshan-e-Maymar"></option>
+            <option value="Gulzar-e-Hijri"></option>
+            <option value="Surjani Town"></option>
+            <option value="Buffer Zone"></option>
+            <option value="Saddar"></option>
+            <option value="Safoora Goth"></option>
+          </datalist>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
