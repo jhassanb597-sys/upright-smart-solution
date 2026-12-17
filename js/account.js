@@ -3,8 +3,10 @@
   const client = window.ussSupabaseClient;
   let currentUser = null;
   let currentUserIsAdmin = false;
+  let serverAdminSession = false;
   let adminRoleError = null;
   let authMode = "signin";
+  let adminStatusFilter = "pending";
 
   function isDashboardPage() {
     return Boolean(document.querySelector("[data-user-dashboard], [data-admin-dashboard]"));
@@ -18,6 +20,51 @@
       '"': "&quot;",
       "'": "&#39;"
     })[character]);
+  }
+
+  async function getAccessToken() {
+    if (!client) throw new Error("Authentication is not configured.");
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    if (!data.session?.access_token) throw new Error("Please sign in again.");
+    return data.session.access_token;
+  }
+
+  async function requestAdminApi(url, options = {}) {
+    const token = await getAccessToken();
+    const headers = {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+      ...(options.body ? { "Content-Type": "application/json" } : {})
+    };
+    const response = await fetch(url, {
+      ...options,
+      headers: { ...headers, ...options.headers }
+    });
+    const result = response.status === 204 ? null : await response.json();
+    if (!response.ok) {
+      throw new Error(result?.error || "The admin request could not be completed.");
+    }
+    return result?.data;
+  }
+
+  async function syncAdminSessionCookie(session) {
+    if (!session?.access_token) {
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (!response.ok) throw new Error("Unable to clear the admin browser session.");
+      serverAdminSession = false;
+      updateAccountButtons();
+      return false;
+    }
+    const response = await fetch("/api/auth/session", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${session.access_token}` }
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Unable to verify your account.");
+    serverAdminSession = result.isAdmin === true;
+    updateAccountButtons();
+    return result.isAdmin === true;
   }
 
   function setAuthMessage(message, isError) {
@@ -163,7 +210,7 @@
   async function handleAuthSubmit(event) {
     event.preventDefault();
     if (!client) {
-      setAuthMessage("Authentication is not configured. Add the Supabase anon key in js/supabase-config.js.", true);
+      setAuthMessage("Authentication is not configured on the server.", true);
       return;
     }
 
@@ -198,6 +245,7 @@
 
       currentUser = result.data.user;
       await checkAdminRole();
+      await syncAdminSessionCookie(result.data.session);
       await syncFavoritesToAccount();
       if (typeof window.closeModal === "function") window.closeModal("auth-modal");
       if (isDashboardPage()) {
@@ -261,8 +309,15 @@
       return '<p class="text-sm text-slate-500">You have not submitted any properties yet.</p>';
     }
     return `<div class="overflow-x-auto"><table class="w-full text-left text-sm">
-      <thead><tr class="border-b text-xs uppercase text-slate-500"><th class="py-3 pr-4">Property</th><th class="py-3 pr-4">Area</th><th class="py-3 pr-4">Submitted</th><th class="py-3">Status</th></tr></thead>
-      <tbody>${rows.map((row) => `<tr class="border-b border-slate-100"><td class="py-3 pr-4 font-semibold">${escapeHtml(row.title)}</td><td class="py-3 pr-4">${escapeHtml(row.area)}</td><td class="py-3 pr-4">${new Date(row.created_at).toLocaleDateString()}</td><td class="py-3 capitalize">${escapeHtml(row.status)}</td></tr>`).join("")}</tbody>
+      <thead><tr class="border-b text-xs uppercase text-slate-500"><th class="py-3 pr-4">Property</th><th class="py-3 pr-4">Area</th><th class="py-3 pr-4">Submitted</th><th class="py-3">Review status</th></tr></thead>
+      <tbody>${rows.map((row) => {
+        const statusLabel = row.status === "approved"
+          ? "Approved — live on site"
+          : row.status === "rejected"
+          ? "Rejected"
+          : "Pending review";
+        return `<tr class="border-b border-slate-100"><td class="py-3 pr-4 font-semibold">${escapeHtml(row.title)}</td><td class="py-3 pr-4">${escapeHtml(row.area)}</td><td class="py-3 pr-4">${new Date(row.created_at).toLocaleDateString()}</td><td class="py-3">${escapeHtml(statusLabel)}</td></tr>`;
+      }).join("")}</tbody>
     </table></div>`;
   }
 
@@ -316,44 +371,84 @@
     const tr = document.createElement("tr");
     tr.className = "border-b border-slate-100 align-top";
     const purpose = row.purpose === "rent_out" ? "Rent" : "Sale";
-    const details = [row.property_type, row.area, purpose, row.price, row.size, row.contact_number]
+    const numericPrice = Number(row.price);
+    const price = Number.isFinite(numericPrice)
+      ? `PKR ${numericPrice.toLocaleString("en-PK")}`
+      : row.price;
+    const details = [row.property_type, row.area, purpose, price, row.size, row.contact_number]
       .map(escapeHtml)
       .join(" · ");
     const statusClass = row.status === "approved"
       ? "bg-emerald-50 text-emerald-700"
       : row.status === "rejected"
       ? "bg-rose-50 text-rose-700"
+      : row.status === "archived"
+      ? "bg-slate-100 text-slate-700"
       : "bg-amber-50 text-amber-700";
+    const statusLabel = row.status === "approved"
+      ? "Approved · live on site"
+      : row.status === "rejected"
+      ? "Rejected"
+      : row.status === "archived"
+      ? "Archived · not public"
+      : "Pending review";
+    const actions = row.status === "approved"
+      ? [["edit", "Edit"], ["archive", "Unpublish / archive"], ["delete", "Delete"]]
+      : row.status === "pending"
+      ? [["approve", "Approve"], ["reject", "Reject"], ["edit", "Edit"], ["delete", "Delete"]]
+      : [["approve", "Publish"], ["edit", "Edit"], ["delete", "Delete"]];
+    const detailRows = [
+      ["Description", row.description || "Not provided"],
+      ["Image URL", row.image_url || "Not provided"],
+      ["Submitted by", row.submitted_by || "Admin post"],
+      ["Created", row.created_at ? new Date(row.created_at).toLocaleString() : "Unknown"],
+      ["Updated", row.updated_at ? new Date(row.updated_at).toLocaleString() : "Unknown"],
+      ["Approved", row.approved_at ? new Date(row.approved_at).toLocaleString() : "Not approved"],
+      ["Rejection reason", row.rejection_reason || "None"]
+    ].map(([label, value]) =>
+      `<div><dt class="font-semibold">${escapeHtml(label)}</dt><dd class="break-words">${escapeHtml(value)}</dd></div>`
+    ).join("");
+
     tr.innerHTML = `
       <td class="py-4 pr-4">
         <p class="font-bold text-slate-900">${escapeHtml(row.title)}</p>
         <p class="mt-1 text-xs text-slate-500">${details}</p>
-        <p class="mt-1 text-xs text-slate-400">Submitted ${new Date(row.created_at).toLocaleString()}</p>
-        ${row.admin_note ? `<p class="mt-2 text-xs text-slate-600">Note: ${escapeHtml(row.admin_note)}</p>` : ""}
+        ${row.admin_note ? `<p class="mt-2 text-xs text-slate-600">Review note: ${escapeHtml(row.admin_note)}</p>` : ""}
+        <details class="mt-2 text-xs text-slate-600">
+          <summary class="cursor-pointer font-semibold text-rose-600">Complete submission details</summary>
+          <dl class="mt-2 grid gap-2 sm:grid-cols-2">${detailRows}</dl>
+        </details>
       </td>
-      <td class="py-4 pr-4"><span class="rounded-full px-2.5 py-1 text-xs font-bold capitalize ${statusClass}">${escapeHtml(row.status)}</span></td>
-      <td class="py-4">
-        ${row.status === "pending" ? `<textarea data-admin-note="${escapeHtml(row.id)}" maxlength="500" rows="2" placeholder="Optional note for this review" class="mb-2 w-full rounded-lg border border-slate-300 p-2 text-xs"></textarea>
-          <div class="flex gap-2">
-            <button type="button" data-review-id="${escapeHtml(row.id)}" data-review-status="approved" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700">Approve</button>
-            <button type="button" data-review-id="${escapeHtml(row.id)}" data-review-status="rejected" class="rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white hover:bg-rose-700">Reject</button>
-          </div>` : "Reviewed"}
-      </td>`;
+      <td class="py-4 pr-4"><span class="rounded-full px-2.5 py-1 text-xs font-bold ${statusClass}">${escapeHtml(statusLabel)}</span></td>
+      <td class="py-4"><div class="flex flex-wrap gap-2">
+        ${actions.map(([action, label]) => `
+          <button type="button" data-admin-action="${action}" data-submission-id="${escapeHtml(row.id)}" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:border-rose-500 hover:text-rose-600">${escapeHtml(label)}</button>
+        `).join("")}
+      </div></td>`;
     return tr;
   }
 
-  async function reviewSubmission(id, status, note) {
-    const { error } = await client
-      .from("property_submissions")
-      .update({
-        status,
-        admin_note: note || null,
-        reviewed_at: new Date().toISOString(),
-        reviewed_by: currentUser.id
-      })
-      .eq("id", id);
-    if (error) throw error;
-    await loadAdminDashboard();
+  function setAdminFormMessage(message, isError = false) {
+    const element = document.getElementById("admin-property-form-message");
+    if (!element) return;
+    element.textContent = message;
+    element.className = isError ? "text-sm text-rose-700" : "text-sm text-emerald-700";
+  }
+
+  function renderAdminAuditRows(rows) {
+    const container = document.getElementById("admin-audit-log");
+    if (!rows.length) {
+      container.textContent = "No admin activity has been recorded yet.";
+      return;
+    }
+    container.innerHTML = rows.map((row) => `
+      <p class="rounded-lg border border-slate-100 p-3">
+        <span class="font-semibold capitalize">${escapeHtml(row.action)}</span>
+        <span> · ${new Date(row.created_at).toLocaleString()}</span>
+        <span> · Submission ${escapeHtml(row.submission_id)}</span>
+        ${row.reason ? `<span> · ${escapeHtml(row.reason)}</span>` : ""}
+      </p>
+    `).join("");
   }
 
   async function loadAdminDashboard() {
@@ -383,26 +478,28 @@
 
     panel.innerHTML = "";
     body.classList.remove("hidden");
+    const rows = document.getElementById("admin-submissions");
+    rows.innerHTML = '<tr><td colspan="3" class="py-8 text-center text-sm text-slate-500">Loading submissions…</td></tr>';
     try {
-      const { data: submissions, error } = await client
-        .from("property_submissions")
-        .select("id,submitted_by,title,purpose,property_type,area,price,size,contact_number,status,admin_note,created_at")
-        .order("created_at", { ascending: false });
-      if (error) throw error;
+      const submissions = await requestAdminApi("/api/admin/submissions?status=all");
       document.getElementById("admin-total-count").textContent = String(submissions.length);
       document.getElementById("admin-pending-count").textContent = String(submissions.filter((row) => row.status === "pending").length);
       document.getElementById("admin-reviewed-count").textContent = String(submissions.filter((row) => row.status !== "pending").length);
-      const rows = document.getElementById("admin-submissions");
+      const visibleSubmissions = adminStatusFilter === "all"
+        ? submissions
+        : submissions.filter((row) => row.status === adminStatusFilter);
       rows.innerHTML = "";
-      if (!submissions.length) {
-        rows.innerHTML = '<tr><td colspan="3" class="py-8 text-center text-sm text-slate-500">No property submissions yet.</td></tr>';
+      if (!visibleSubmissions.length) {
+        rows.innerHTML = `<tr><td colspan="3" class="py-8 text-center text-sm text-slate-500">No ${escapeHtml(adminStatusFilter === "all" ? "" : `${adminStatusFilter} `)}submissions found.</td></tr>`;
       } else {
-        submissions.forEach((row) => rows.appendChild(createAdminSubmissionRow(row)));
+        visibleSubmissions.forEach((row) => rows.appendChild(createAdminSubmissionRow(row)));
       }
+      const audit = await requestAdminApi("/api/admin/audit");
+      renderAdminAuditRows(audit);
     } catch (error) {
       console.error("Unable to load admin dashboard", error);
-      body.classList.add("hidden");
       setDashboardMessage(panel, error.message || "Unable to load admin data.", true);
+      rows.innerHTML = '<tr><td colspan="3" class="py-8 text-center text-sm text-rose-700">Unable to load submissions.</td></tr>';
     }
   }
 
@@ -412,8 +509,9 @@
   }
 
   function updateAccountButtons() {
-    const adminLink = document.getElementById("admin-dashboard-link");
-    if (adminLink) adminLink.classList.toggle("hidden", !currentUserIsAdmin);
+    document.querySelectorAll("[data-admin-dashboard-link]").forEach((link) => {
+      link.classList.toggle("hidden", !(currentUserIsAdmin && serverAdminSession));
+    });
 
     document.querySelectorAll("button").forEach((button) => {
       if (button.getAttribute("onclick") !== "openModal('auth-modal')") return;
@@ -440,13 +538,89 @@
       window.showToast?.(error.message || "Unable to sign out.");
       return;
     }
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (!response.ok) throw new Error("Unable to clear the server session.");
+    } catch (error) {
+      console.error("Unable to clear server authentication cookie", error);
+    }
     currentUser = null;
     currentUserIsAdmin = false;
+    serverAdminSession = false;
     adminRoleError = null;
     writeLocalFavorites([]);
     if (typeof window.updateFavoriteUI === "function") window.updateFavoriteUI();
     updateAccountButtons();
     await refreshDashboard();
+  }
+
+  function openAdminPropertyForm(row = null) {
+    const form = document.getElementById("admin-property-form");
+    form.reset();
+    form.dataset.submissionId = row?.id || "";
+    document.getElementById("admin-property-form-title").textContent = row
+      ? "Edit property submission"
+      : "Create and publish a post";
+    form.querySelector('button[type="submit"]').textContent = row
+      ? "Save changes"
+      : "Publish post";
+    if (row) {
+      for (const field of form.elements) {
+        if (field.name && Object.hasOwn(row, field.name)) {
+          field.value = row[field.name] ?? "";
+        }
+      }
+    }
+    setAdminFormMessage("");
+    form.classList.remove("hidden");
+    form.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  async function handleAdminAction(action, id) {
+    if (action === "edit") {
+      const row = await requestAdminApi(`/api/admin/submissions/${encodeURIComponent(id)}`);
+      openAdminPropertyForm(row);
+      return;
+    }
+    if (action === "delete" && !window.confirm("Permanently delete this submission? This action cannot be undone.")) {
+      return;
+    }
+    if (action === "archive" && !window.confirm("Unpublish and archive this post?")) {
+      return;
+    }
+
+    let path = `/api/admin/submissions/${encodeURIComponent(id)}`;
+    let method = "POST";
+    let body;
+    if (action === "reject") {
+      const reason = window.prompt("Optional rejection reason:", "");
+      if (reason === null) return;
+      path += "/reject";
+      body = { reason };
+    } else if (action === "approve") {
+      path += "/approve";
+    } else if (action === "archive") {
+      path = `/api/admin/posts/${encodeURIComponent(id)}/archive`;
+    } else if (action === "delete") {
+      method = "DELETE";
+    } else {
+      throw new Error("Unsupported admin action.");
+    }
+
+    await requestAdminApi(path, {
+      method,
+      ...(body ? { body: JSON.stringify(body) } : {})
+    });
+    window.showToast?.(
+      action === "approve"
+        ? "Property approved and published."
+        : action === "reject"
+        ? "Property rejected."
+        : action === "archive"
+        ? "Post unpublished and archived."
+        : "Submission deleted."
+    );
+    await loadAdminDashboard();
   }
 
   document.addEventListener("DOMContentLoaded", async () => {
@@ -459,17 +633,67 @@
     const adminTable = document.getElementById("admin-submissions");
     if (adminTable) {
       adminTable.addEventListener("click", async (event) => {
-        const button = event.target.closest("[data-review-id]");
+        const button = event.target.closest("[data-admin-action]");
         if (!button) return;
         button.disabled = true;
         try {
-          const note = document.querySelector(`[data-admin-note="${button.dataset.reviewId}"]`)?.value.trim() || "";
-          await reviewSubmission(button.dataset.reviewId, button.dataset.reviewStatus, note);
+          await handleAdminAction(
+            button.dataset.adminAction,
+            button.dataset.submissionId
+          );
         } catch (error) {
-          console.error("Unable to review property submission", error);
-          window.showToast?.(error.message || "Unable to update submission.");
+          console.error("Unable to process admin property action", error);
+          window.showToast?.(error.message || "Unable to complete admin action.");
         } finally {
-          button.disabled = false;
+          if (button.isConnected) button.disabled = false;
+        }
+      });
+    }
+
+    document.querySelectorAll("[data-admin-status]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        adminStatusFilter = button.dataset.adminStatus;
+        await loadAdminDashboard();
+      });
+    });
+
+    const adminPropertyForm = document.getElementById("admin-property-form");
+    if (adminPropertyForm) {
+      document.getElementById("admin-new-post").addEventListener("click", () => {
+        openAdminPropertyForm();
+      });
+      document.getElementById("admin-cancel-edit").addEventListener("click", () => {
+        adminPropertyForm.classList.add("hidden");
+        adminPropertyForm.reset();
+      });
+      adminPropertyForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const submitButton = adminPropertyForm.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        setAdminFormMessage("Saving…");
+        const fields = Object.fromEntries(new FormData(adminPropertyForm).entries());
+        fields.price = Number(fields.price);
+        const id = adminPropertyForm.dataset.submissionId;
+        try {
+          await requestAdminApi(
+            id
+              ? `/api/admin/submissions/${encodeURIComponent(id)}`
+              : "/api/admin/posts",
+            {
+              method: id ? "PATCH" : "POST",
+              body: JSON.stringify(fields)
+            }
+          );
+          window.showToast?.(id ? "Property updated." : "Post published.");
+          adminPropertyForm.reset();
+          adminPropertyForm.dataset.submissionId = "";
+          adminPropertyForm.classList.add("hidden");
+          await loadAdminDashboard();
+        } catch (error) {
+          console.error("Unable to save admin property", error);
+          setAdminFormMessage(error.message || "Unable to save this property.", true);
+        } finally {
+          submitButton.disabled = false;
         }
       });
     }
@@ -483,6 +707,7 @@
         if (currentUser) {
           try {
             await checkAdminRole();
+            await syncAdminSessionCookie(data.session);
             await syncFavoritesToAccount();
           } catch (syncError) {
             console.error("Unable to initialize account data", syncError);
@@ -493,15 +718,23 @@
       client.auth.onAuthStateChange((_event, session) => {
         currentUser = session?.user || null;
         currentUserIsAdmin = false;
+        serverAdminSession = false;
         adminRoleError = null;
         updateAccountButtons();
         window.setTimeout(async () => {
           if (currentUser) {
             try {
               await checkAdminRole();
+              await syncAdminSessionCookie(session);
               await syncFavoritesToAccount();
             } catch (error) {
               console.error("Unable to initialize account data", error);
+            }
+          } else {
+            try {
+              await syncAdminSessionCookie(null);
+            } catch (error) {
+              console.error("Unable to clear the admin browser session", error);
             }
           }
           await refreshDashboard();
@@ -515,6 +748,7 @@
 
   window.USSAccount = {
     getCurrentUser: () => currentUser,
+    getAccessToken,
     isSignedIn,
     signOut,
     syncFavorite

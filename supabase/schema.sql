@@ -5,7 +5,7 @@ create table if not exists public.property_submissions (
   purpose text not null default 'sell',
   property_type text not null default '',
   area text not null default '',
-  price text not null default '',
+  price numeric,
   size text not null default '',
   contact_number text not null default '',
   status text not null default 'pending',
@@ -22,7 +22,7 @@ alter table public.property_submissions
   add column if not exists purpose text not null default 'sell',
   add column if not exists property_type text not null default '',
   add column if not exists area text not null default '',
-  add column if not exists price text not null default '',
+  add column if not exists price numeric,
   add column if not exists size text not null default '',
   add column if not exists contact_number text not null default '',
   add column if not exists status text not null default 'pending',
@@ -73,23 +73,14 @@ $$;
 revoke all on function public.is_site_admin() from public, anon;
 grant execute on function public.is_site_admin() to authenticated;
 
-do $$
-declare
-  existing_policy record;
-begin
-  for existing_policy in
-    select policyname
-    from pg_policies
-    where schemaname = 'public'
-      and tablename = 'property_submissions'
-  loop
-    execute format(
-      'drop policy %I on public.property_submissions',
-      existing_policy.policyname
-    );
-  end loop;
-end
-$$;
+drop policy if exists "Public can submit pending properties"
+  on public.property_submissions;
+drop policy if exists "Owners and admins read property submissions"
+  on public.property_submissions;
+drop policy if exists "Public can read approved properties"
+  on public.property_submissions;
+drop policy if exists "Admins review property submissions"
+  on public.property_submissions;
 
 revoke all on public.property_submissions from public, anon, authenticated;
 grant insert (
@@ -102,6 +93,18 @@ grant insert (
   contact_number
 ) on public.property_submissions to anon;
 grant select on public.property_submissions to authenticated;
+grant select (
+  id,
+  title,
+  purpose,
+  property_type,
+  area,
+  price,
+  size,
+  contact_number,
+  status,
+  created_at
+) on public.property_submissions to anon;
 grant insert (
   submitted_by,
   title,
@@ -139,6 +142,12 @@ create policy "Owners and admins read property submissions"
     submitted_by = (select auth.uid())
     or (select public.is_site_admin())
   );
+
+create policy "Public can read approved properties"
+  on public.property_submissions
+  for select
+  to anon, authenticated
+  using (status = 'approved');
 
 create policy "Admins review property submissions"
   on public.property_submissions
