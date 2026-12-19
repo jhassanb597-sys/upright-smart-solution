@@ -26,7 +26,7 @@ karachi-real-estate-marketplace/
 
 The site is deployed as static content. User accounts, cross-device favorites, property submissions, and admin review require the Supabase backend:
 
-1. In `js/supabase-config.js`, replace `YOUR_SUPABASE_ANON_KEY_HERE` with the project's **publishable/anon key**. The project URL is already set. Never put a Supabase `service_role` key in this file or any browser code.
+1. The project URL and **publishable key** are configured in `js/supabase-config.js`. Never put a Supabase `service_role` key in this file or any browser code.
 2. In the Supabase SQL Editor, run `supabase/schema.sql`. It creates `public.property_submissions`, applies row-level security, and copies any existing rows from the earlier `user_property_submissions` table. Re-running it is supported.
 3. Configure Supabase Authentication's site URL and redirect allow-list to include the deployed website URL. Email/password sign-up may require users to confirm their email before signing in.
 4. Create an account on the site. In the Supabase SQL Editor, grant that account admin access by replacing the email below:

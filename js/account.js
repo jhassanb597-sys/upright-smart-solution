@@ -163,7 +163,7 @@
   async function handleAuthSubmit(event) {
     event.preventDefault();
     if (!client) {
-      setAuthMessage("Authentication is not configured. Add the Supabase anon key in js/supabase-config.js.", true);
+      setAuthMessage("Authentication is not configured. Add the Supabase publishable key in js/supabase-config.js.", true);
       return;
     }
 

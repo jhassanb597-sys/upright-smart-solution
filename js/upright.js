@@ -1475,17 +1475,21 @@ const supabaseConfigured = Boolean(
   window.supabase &&
   supabaseConfig &&
   supabaseConfig.url &&
-  supabaseConfig.anonKey &&
-  supabaseConfig.anonKey !== "YOUR_SUPABASE_ANON_KEY_HERE"
+  supabaseConfig.publishableKey
 );
+const supabasePublishableKey = supabaseConfigured
+  ? supabaseConfig.publishableKey
+  : null;
 const supabaseClient = supabaseConfigured
-  ? window.supabase.createClient(supabaseConfig.url, supabaseConfig.anonKey)
+  ? window.supabase.createClient(supabaseConfig.url, supabasePublishableKey, {
+      global: { headers: { apikey: supabasePublishableKey } }
+    })
   : null;
 window.ussSupabaseClient = supabaseClient;
 
 async function submitPropertyToSupabase(formData) {
   if (!supabaseClient) {
-    throw new Error("Supabase is not configured. Add the public anon key in js/supabase-config.js.");
+    throw new Error("Supabase is not configured. Add the publishable key in js/supabase-config.js.");
   }
   return supabaseClient.from("property_submissions").insert(formData);
 }
