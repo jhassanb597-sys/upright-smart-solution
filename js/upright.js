@@ -1696,7 +1696,9 @@ document.addEventListener("DOMContentLoaded", () => {
         area: (addPropForm.querySelector("#property-area")?.value || "").trim(),
         price: (inputs[1]?.value || "").trim(),
         size: (inputs[2]?.value || "").trim(),
-        contact_number: (inputs[3]?.value || "").trim()
+        contact_number: (inputs[3]?.value || "").trim(),
+        description: (addPropForm.querySelector("#property-description")?.value || "").trim(),
+        image_url: (addPropForm.querySelector("#property-image-url")?.value || "").trim()
       };
 
       // Validate required property fields before saving anything.
@@ -1729,7 +1731,9 @@ document.addEventListener("DOMContentLoaded", () => {
               area: formData.area,
               price: formData.price,
               size: formData.size,
-              contact_number: formData.contact_number
+              contact_number: formData.contact_number,
+              description: formData.description,
+              image_url: formData.image_url
             })
             .eq("id", editingId));
           addPropForm.removeAttribute("data-edit-id");

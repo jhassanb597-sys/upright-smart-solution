@@ -5,9 +5,11 @@ create table if not exists public.property_submissions (
   purpose text not null default 'sell',
   property_type text not null default '',
   area text not null default '',
-  price text not null default '',
+  price numeric not null default 0,
   size text not null default '',
   contact_number text not null default '',
+  description text,
+  image_url text,
   status text not null default 'pending',
   admin_note text,
   created_at timestamptz not null default now(),
@@ -22,9 +24,11 @@ alter table public.property_submissions
   add column if not exists purpose text not null default 'sell',
   add column if not exists property_type text not null default '',
   add column if not exists area text not null default '',
-  add column if not exists price text not null default '',
+  add column if not exists price numeric not null default 0,
   add column if not exists size text not null default '',
   add column if not exists contact_number text not null default '',
+  add column if not exists description text,
+  add column if not exists image_url text,
   add column if not exists status text not null default 'pending',
   add column if not exists admin_note text,
   add column if not exists created_at timestamptz not null default now(),
@@ -71,7 +75,88 @@ as $$
 $$;
 
 revoke all on function public.is_site_admin() from public, anon;
-grant execute on function public.is_site_admin() to authenticated;
+ grant execute on function public.is_site_admin() to authenticated;
+
+-- Approved property submissions view (public read path)
+create view public.approved_property_submissions
+with (security_invoker = false) as
+select
+  id,
+  title,
+  purpose,
+  property_type,
+  area,
+  price,
+  size,
+  description,
+  image_url,
+  contact_number,
+  created_at
+from public.property_submissions
+where status = 'approved';
+
+grant select on public.approved_property_submissions to anon;
+grant select on public.approved_property_submissions to authenticated;
+
+-- ============================================================================
+-- property_review_private schema: admin check helper + admin review RPC
+-- ============================================================================
+create schema if not exists property_review_private;
+
+create or replace function property_review_private.is_property_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.admin_users
+    where user_id = (select auth.uid())
+  );
+$$;
+
+revoke all on function property_review_private.is_property_admin() from public, anon;
+grant execute on function property_review_private.is_property_admin() to authenticated;
+
+-- Admin review RPC (SECURITY DEFINER). Sets status, admin_note, reviewed_at,
+-- reviewed_by atomically. Only callable by admins.
+create or replace function public.admin_review_property_submission(
+  p_submission_id uuid,
+  p_status text,
+  p_admin_note text
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if p_status not in ('approved', 'rejected') then
+    raise exception 'p_status must be approved or rejected';
+  end if;
+
+  if not exists (
+    select 1 from public.admin_users where user_id = (select auth.uid())
+  ) then
+    raise exception 'Only admins can review submissions';
+  end if;
+
+  update public.property_submissions
+  set status = p_status,
+      admin_note = p_admin_note,
+      reviewed_at = now(),
+      reviewed_by = (select auth.uid())
+  where id = p_submission_id;
+
+  if not found then
+    raise exception 'Submission not found';
+  end if;
+end;
+$$;
+
+revoke all on function public.admin_review_property_submission(uuid, text, text) from public, anon;
+grant execute on function public.admin_review_property_submission(uuid, text, text) to authenticated;
 
 do $$
 declare
@@ -91,22 +176,20 @@ begin
 end
 $$;
 
+-- ============================================================================
+-- Secure marketplace grants (mirrors migrations/002_public_read_approved_and_user_edit_pending.sql)
+-- ============================================================================
+-- Anonymous users have ZERO access to public.property_submissions.
+-- Public listing data is served ONLY through the
+-- approved_property_submissions view (approved rows, public columns).
+-- Authenticated users can insert/read/update their own pending submissions.
+-- Review fields (status, admin_note, reviewed_at, reviewed_by) are only
+-- settable through the admin_review_property_submission() SECURITY DEFINER RPC.
 revoke all on public.property_submissions from public, anon, authenticated;
--- Public (anon) users may read only approved listings and only non-private columns.
-grant select (
-  title,
-  purpose,
-  property_type,
-  area,
-  price,
-  size,
-  contact_number,
-  status,
-  created_at
-) on public.property_submissions to anon;
-grant select on public.property_submissions to authenticated;
+
+-- INSERT: users submit their own listings. RLS additionally forces
+-- submitted_by = auth.uid() and status = 'pending' on every insert.
 grant insert (
-  submitted_by,
   title,
   purpose,
   property_type,
@@ -114,9 +197,14 @@ grant insert (
   price,
   size,
   contact_number,
+  submitted_by,
   status
 ) on public.property_submissions to authenticated;
-grant update (
+
+-- SELECT: users read their own submissions; admins read all (RLS policies).
+grant select (
+  id,
+  submitted_by,
   title,
   purpose,
   property_type,
@@ -126,35 +214,45 @@ grant update (
   contact_number,
   status,
   admin_note,
+  created_at,
   reviewed_at,
   reviewed_by
 ) on public.property_submissions to authenticated;
 
-create policy "Users can insert their own pending submissions"
+-- UPDATE: users can edit ONLY the non-admin fields of their own pending
+-- submissions. There is deliberately NO update grant on status, admin_note,
+-- reviewed_at, reviewed_by for the authenticated role.
+grant update (
+  title,
+  purpose,
+  property_type,
+  area,
+  price,
+  size,
+  contact_number,
+  description,
+  image_url
+) on public.property_submissions to authenticated;
+
+-- Authenticated users can insert only their own pending submissions.
+create policy "Authenticated users can insert own pending submissions"
   on public.property_submissions
   for insert
   to authenticated
   with check (
-    status = 'pending'
-    and submitted_by = (select auth.uid())
+    submitted_by = (select auth.uid())
+    and status = 'pending'
   );
 
-create policy "Public can view approved listings"
-  on public.property_submissions
-  for select
-  to anon
-  using (status = 'approved');
-
-create policy "Owners and admins read property submissions"
+-- Users can read only their own submissions.
+create policy "Users can read their own submissions"
   on public.property_submissions
   for select
   to authenticated
-  using (
-    submitted_by = (select auth.uid())
-    or (select public.is_site_admin())
-  );
+  using (submitted_by = (select auth.uid()));
 
-create policy "Owners can update their own pending submissions"
+-- Users can update only their own pending submissions.
+create policy "Users can update own pending submissions"
   on public.property_submissions
   for update
   to authenticated
@@ -167,12 +265,23 @@ create policy "Owners can update their own pending submissions"
     and status = 'pending'
   );
 
-create policy "Admins review property submissions"
+-- Admins can read all submissions.
+create policy "Admins can read all submissions"
+  on public.property_submissions
+  for select
+  to authenticated
+  using ((select property_review_private.is_property_admin()));
+
+-- Admins can update submissions directly (review fields still go through the RPC).
+create policy "Admins can review submissions"
   on public.property_submissions
   for update
   to authenticated
-  using ((select public.is_site_admin()))
-  with check ((select public.is_site_admin()));
+  using ((select property_review_private.is_property_admin()))
+  with check ((select property_review_private.is_property_admin()));
+
+-- NOTE: anon has no policy at all on property_submissions: every anonymous
+-- API request is denied at the privilege layer (no grants to anon).
 
 create index if not exists property_submissions_submitted_by_idx
   on public.property_submissions (submitted_by);

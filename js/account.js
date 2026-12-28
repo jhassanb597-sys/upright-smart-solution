@@ -236,7 +236,9 @@
     currentUserIsAdmin = false;
     adminRoleError = null;
     if (!client || !currentUser) return;
-    const { data, error } = await client.rpc("is_site_admin");
+    const { data, error } = await client
+      .schema("property_review_private")
+      .rpc("is_property_admin");
     if (error) {
       adminRoleError = error.message;
       throw error;
@@ -373,14 +375,14 @@
   }
 
   async function reviewSubmission(id, status, note) {
-    // Reviews go through the admin_review_submission SECURITY DEFINER function.
+    // Reviews go through the admin_review_property_submission SECURITY DEFINER RPC.
     // The authenticated role has no UPDATE privilege on review columns by design,
     // so they must be set via this RPC. The function checks admin membership
     // and enforces valid status values (approved / rejected).
-    const { error } = await client.rpc("admin_review_submission", {
-      submission_id: id,
-      new_status: status,
-      new_admin_note: note || null
+    const { error } = await client.rpc("admin_review_property_submission", {
+      p_submission_id: id,
+      p_status: status,
+      p_admin_note: note || null
     });
     if (error) throw error;
     await loadAdminDashboard();
