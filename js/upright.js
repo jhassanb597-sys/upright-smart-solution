@@ -781,6 +781,23 @@ function closeModal(modalId) {
   }
 }
 
+window.openAddProperty = function openAddProperty() {
+  const account = window.USSAccount;
+  if (!account || !account.isSignedIn()) {
+    showToast("Please sign in or create an account before listing a property.");
+    const openSignIn = account && typeof account.openSignIn === "function"
+      ? account.openSignIn
+      : (() => { if (typeof window.openModal === "function") window.openModal("auth-modal"); });
+    openSignIn();
+    return;
+  }
+  document.getElementById("add-property-form")?.removeAttribute("data-edit-id");
+  const submitBtn = document.getElementById("add-property-form")?.querySelector('button[type="submit"]');
+  if (submitBtn) submitBtn.textContent = "Submit Property for Verification";
+  if (typeof window.openModal === "function") window.openModal("add-property-modal");
+};
+
+
 // ==========================================================================
 // 4. PROPERTY CARD COMPONENT RENDERER
 // ==========================================================================
@@ -969,10 +986,11 @@ function filterKarachiProperties({
   size = "",
   onlyFavorites = false,
   sortBy = "featured"
-}) {
+}, source) {
   const favs = getFavorites();
+  const items = Array.isArray(source) ? source : KARACHI_PROPERTIES;
 
-  let results = KARACHI_PROPERTIES.filter((item) => {
+  let results = items.filter((item) => {
     if (onlyFavorites && !favs.includes(item.id)) return false;
     if (purpose && purpose !== "all" && item.purpose !== purpose) return false;
     if (area && area !== "all" && item.area !== area) return false;
@@ -1118,6 +1136,21 @@ function initListingsPage() {
   const resultsGrid = document.getElementById("listings-results-grid");
   if (!resultsGrid) return;
 
+  // Show initial loading state
+  resultsGrid.innerHTML = `
+    <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-12 text-center">
+      <div class="w-14 h-14 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900">Loading Karachi Properties</h3>
+      <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+        Loading property data from the database.
+      </p>
+    </div>
+  `;
+
   const urlParams = new URLSearchParams(window.location.search);
   const purposeEl = document.getElementById("filter-purpose");
   const areaEl = document.getElementById("filter-area");
@@ -1137,6 +1170,40 @@ function initListingsPage() {
   if (urlParams.get("size") && sizeEl) sizeEl.value = urlParams.get("size");
   if (urlParams.get("saved") === "1" && favOnlyEl) favOnlyEl.checked = true;
 
+  let mappedProperties = null;
+
+  async function loadProperties() {
+    const { error, data } = await loadApprovedPropertySubmissions();
+    if (error) {
+      mappedProperties = [];
+      if (countEl) countEl.textContent = "Database error";
+      if (activeTitleEl) activeTitleEl.textContent = "Database Error in Karachi";
+      resultsGrid.innerHTML = `
+        <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-12 text-center">
+          <div class="w-14 h-14 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">Unable to Load Properties</h3>
+          <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+            Unable to fetch property data from the database. Please try again later.
+          </p>
+          <button
+            type="button"
+            onclick="location.reload()"
+            class="mt-5 inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors"
+          >
+            Reload
+          </button>
+        </div>
+      `;
+      return;
+    }
+    mappedProperties = (data || []).map(mapSupabaseSubmissionToProperty);
+    applyAndRender();
+  }
+
   function applyAndRender() {
     const criteria = {
       purpose: purposeEl ? purposeEl.value : "all",
@@ -1148,7 +1215,7 @@ function initListingsPage() {
       onlyFavorites: favOnlyEl ? favOnlyEl.checked : false
     };
 
-    const filtered = filterKarachiProperties(criteria);
+    const filtered = filterKarachiProperties(criteria, mappedProperties || []);
 
     if (countEl) {
       countEl.textContent = `${filtered.length} ${
@@ -1190,6 +1257,8 @@ function initListingsPage() {
     updateFavoriteUI();
   }
 
+  loadProperties();
+
   [purposeEl, areaEl, typeEl, budgetEl, sizeEl, sortEl, favOnlyEl].forEach((el) => {
     if (el) el.addEventListener("change", applyAndRender);
   });
@@ -1226,188 +1295,218 @@ function initPropertyDetailsPage() {
   if (!detailsContainer) return;
 
   const params = new URLSearchParams(window.location.search);
-  const propId = params.get("id") || "khi-101";
-  const property =
-    KARACHI_PROPERTIES.find((p) => p.id === propId) || KARACHI_PROPERTIES[0];
+  const propId = params.get("id");
 
-  // Update page title & breadcrumb
-  document.title = `${property.title} — ${property.area} | Upright Smart Solution`;
+  // Show loading state
+  document.getElementById("detail-title").textContent = "Loading Property...";
+  document.getElementById("detail-location").textContent = "";
+  document.getElementById("detail-price").textContent = "PKR 0";
   const breadcrumbArea = document.getElementById("breadcrumb-area");
   const breadcrumbTitle = document.getElementById("breadcrumb-title");
-  if (breadcrumbArea) {
-    breadcrumbArea.textContent = property.area;
-    breadcrumbArea.href = `listings.html?area=${encodeURIComponent(property.area)}`;
-  }
-  if (breadcrumbTitle) breadcrumbTitle.textContent = property.title;
+  if (breadcrumbArea) breadcrumbArea.textContent = "Loading...";
+  if (breadcrumbTitle) breadcrumbTitle.textContent = "Loading...";
 
-  // Populate main header details
-  document.getElementById("detail-title").textContent = property.title;
-  document.getElementById("detail-location").textContent = property.subLocation;
-  document.getElementById("detail-price").textContent = property.priceFormatted;
-  const detailPriceLabel = document.getElementById("detail-price-label");
-  if (detailPriceLabel) {
-    detailPriceLabel.textContent = property.priceLabel || "Demand Price";
-  }
-  document.getElementById("detail-badge").textContent = property.badge;
-  const detailVerifiedBadge = document.getElementById("detail-verified-badge");
-  if (detailVerifiedBadge) {
-    detailVerifiedBadge.classList.toggle("hidden", !property.verified);
-  }
-  document.getElementById("detail-type").textContent = property.type;
-  document.getElementById("detail-size").textContent = property.sizeText;
-  document.getElementById("detail-beds").textContent =
-    property.bedsLabel || (property.beds > 0 ? `${property.beds} Bedrooms` : "N/A");
-  document.getElementById("detail-baths").textContent =
-    property.bathsLabel ||
-    (property.baths > 0
-      ? `${property.baths} Bathrooms`
-      : property.type === "Commercial"
-      ? "Commercial"
-      : "Not specified");
-  document.getElementById("detail-facing").textContent = property.facing;
-  document.getElementById("detail-year").textContent =
-    property.yearBuilt || "Not specified";
-  document.getElementById("detail-description").textContent = property.description;
+  async function loadProperty() {
+    const client = window.ussSupabaseClient;
+    if (!client) {
+      showPropertyDetailError("Supabase is not configured.");
+      return;
+    }
 
-  // Favorite button on details page
-  const detailFavBtn = document.getElementById("detail-fav-btn");
-  if (detailFavBtn) {
-    detailFavBtn.setAttribute("data-fav-id", property.id);
-    detailFavBtn.onclick = (e) => toggleFavorite(property.id, e);
+    try {
+      const { data, error } = await client
+        .from("approved_property_submissions")
+        .select("id, title, purpose, property_type, area, price, size, created_at")
+        .eq("id", propId)
+        .single();
+
+      if (error || !data) {
+        showPropertyDetailError("Property not found or not approved for public display.");
+        return;
+      }
+
+      // Map to property shape
+      const property = mapSupabaseSubmissionToProperty(data);
+      populatePropertyDetails(property);
+    } catch (err) {
+      console.error("Failed to load property detail", err);
+      showPropertyDetailError("Unable to load property. Please try again later.");
+    }
   }
 
-  // Photo Gallery
-  const mainImg = document.getElementById("gallery-main-img");
-  const thumbsWrap = document.getElementById("gallery-thumbs");
-  if (mainImg && thumbsWrap) {
-    mainImg.alt = property.title;
-    const galleryImages = property.gallery || [];
-    mainImg.parentElement.classList.toggle("hidden", galleryImages.length === 0);
-    thumbsWrap.classList.toggle("hidden", galleryImages.length === 0);
-    if (galleryImages.length > 0) {
-      mainImg.src = galleryImages[0];
-      thumbsWrap.innerHTML = galleryImages
+  function showPropertyDetailError(message) {
+    document.getElementById("detail-title").textContent = "Property Not Available";
+    document.getElementById("detail-location").textContent = "";
+    document.getElementById("detail-price").textContent = "";
+    if (breadcrumbArea) breadcrumbArea.textContent = "Error";
+    if (breadcrumbTitle) breadcrumbTitle.textContent = "Error";
+    const descEl = document.getElementById("detail-description");
+    if (descEl) descEl.textContent = message;
+    // Hide gallery, amenities, agent sidebar
+    ["gallery-main-img", "gallery-thumbs", "gallery-videos", "detail-amenities", "mortgage-calculator"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
+    });
+  }
+
+  function populatePropertyDetails(property) {
+    // Update page title & breadcrumb
+    document.title = `${property.title} — ${property.area} | Upright Smart Solution`;
+    if (breadcrumbArea) {
+      breadcrumbArea.textContent = property.area;
+      breadcrumbArea.href = `listings.html?area=${encodeURIComponent(property.area)}`;
+    }
+    if (breadcrumbTitle) breadcrumbTitle.textContent = property.title;
+
+    // Populate main header details
+    document.getElementById("detail-title").textContent = property.title;
+    document.getElementById("detail-location").textContent = property.subLocation || property.area || "Karachi, Sindh";
+    document.getElementById("detail-price").textContent = property.priceFormatted;
+    const detailPriceLabel = document.getElementById("detail-price-label");
+    if (detailPriceLabel) {
+      detailPriceLabel.textContent = "Demand Price";
+    }
+    document.getElementById("detail-badge").textContent = property.badge;
+    const detailVerifiedBadge = document.getElementById("detail-verified-badge");
+    if (detailVerifiedBadge) {
+      detailVerifiedBadge.classList.add("hidden"); // Not verified for public submissions
+    }
+    document.getElementById("detail-type").textContent = property.type;
+    document.getElementById("detail-size").textContent = property.sizeText || "Not specified";
+    document.getElementById("detail-beds").textContent = "N/A";
+    document.getElementById("detail-baths").textContent = property.type === "Commercial" ? "Commercial" : "Not specified";
+    document.getElementById("detail-facing").textContent = "Not specified";
+    document.getElementById("detail-year").textContent = property.created_at ? new Date(property.created_at).getFullYear().toString() : "Not specified";
+    document.getElementById("detail-description").textContent = property.description || "No description available for this property.";
+
+    // Favorite button on details page
+    const detailFavBtn = document.getElementById("detail-fav-btn");
+    if (detailFavBtn) {
+      detailFavBtn.setAttribute("data-fav-id", property.id);
+      detailFavBtn.onclick = (e) => toggleFavorite(property.id, e);
+    }
+
+    // Photo Gallery - hide if no images
+    const mainImg = document.getElementById("gallery-main-img");
+    const thumbsWrap = document.getElementById("gallery-thumbs");
+    if (mainImg && thumbsWrap) {
+      const galleryImages = property.gallery || [];
+      mainImg.parentElement.classList.toggle("hidden", galleryImages.length === 0);
+      thumbsWrap.classList.toggle("hidden", galleryImages.length === 0);
+      if (galleryImages.length > 0) {
+        mainImg.src = galleryImages[0];
+        mainImg.alt = property.title;
+        thumbsWrap.innerHTML = galleryImages
+          .map(
+            (imgUrl, index) => `
+            <button
+              type="button"
+              onclick="selectGalleryImage('${imgUrl}', this)"
+              class="gallery-thumb relative h-20 rounded-xl overflow-hidden border-2 ${
+                index === 0 ? "border-rose-600" : "border-transparent opacity-75 hover:opacity-100"
+              } transition-all"
+            >
+              <img src="${imgUrl}" alt="View ${index + 1}" class="w-full h-full object-cover" />
+            </button>
+          `
+          )
+          .join("");
+      } else {
+        thumbsWrap.innerHTML = "";
+      }
+    }
+
+    const videosWrap = document.getElementById("gallery-videos");
+    const videosList = document.getElementById("gallery-video-list");
+    if (videosWrap && videosList) {
+      const videos = property.videos || [];
+      videosWrap.classList.toggle("hidden", videos.length === 0);
+      videosList.innerHTML = videos
         .map(
-          (imgUrl, index) => `
-          <button
-            type="button"
-            onclick="selectGalleryImage('${imgUrl}', this)"
-            class="gallery-thumb relative h-20 rounded-xl overflow-hidden border-2 ${
-              index === 0 ? "border-rose-600" : "border-transparent opacity-75 hover:opacity-100"
-            } transition-all"
+          (videoUrl, index) => `
+          <video
+            class="w-full aspect-video rounded-xl bg-slate-900 object-cover"
+            controls
+            playsinline
+            preload="metadata"
+            ${property.image ? `poster="${property.image}"` : ""}
+            aria-label="${property.title} video ${index + 1}"
           >
-            <img src="${imgUrl}" alt="View ${index + 1}" class="w-full h-full object-cover" />
-          </button>
+            <source src="${videoUrl}" type="video/mp4" />
+            Your browser does not support video playback.
+          </video>
         `
         )
         .join("");
-    } else {
-      thumbsWrap.innerHTML = "";
+    }
+
+    window.selectGalleryImage = function (url, btnEl) {
+      if (mainImg) mainImg.src = url;
+      document.querySelectorAll(".gallery-thumb").forEach((b) => {
+        b.classList.remove("border-rose-600");
+        b.classList.add("border-transparent", "opacity-75");
+      });
+      if (btnEl) {
+        btnEl.classList.add("border-rose-600");
+        btnEl.classList.remove("border-transparent", "opacity-75");
+      }
+    };
+
+    // Amenities Checklist - hide if empty
+    const amenitiesList = document.getElementById("detail-amenities");
+    const amenitiesIntro = document.getElementById("detail-amenities-intro");
+    if (amenitiesIntro) amenitiesIntro.classList.add("hidden");
+    if (amenitiesList) {
+      amenitiesList.innerHTML = ""; // No amenities data from public view
+      amenitiesList.classList.add("hidden");
+    }
+
+    // Agent Sidebar Info - hide agent info for public listings (no contact number, user ID, etc.)
+    const agentNameEl = document.getElementById("agent-name");
+    const agentAgencyEl = document.getElementById("agent-agency");
+    const callLink = document.getElementById("agent-call-btn");
+    const waJahangirLink = document.getElementById("agent-wa-jahangir-btn");
+    const waSecondLink = document.getElementById("agent-wa-second-btn");
+    const inquiryForm = document.getElementById("agent-inquiry-form");
+    if (agentNameEl) agentNameEl.textContent = "Upright Smart Solution";
+    if (agentAgencyEl) agentAgencyEl.textContent = "Karachi Real Estate Marketplace";
+    if (callLink) {
+      callLink.href = `tel:${USS_PHONE_IRFAN}`;
+      callLink.textContent = `Call ${USS_PHONE_IRFAN}`;
+    }
+    if (waJahangirLink || waSecondLink) {
+      const msg = encodeURIComponent(
+        `Assalam-o-Alaikum, I am interested in "${property.title}" (${property.priceFormatted}) in ${property.area} through Upright Smart Solution.`
+      );
+      if (waJahangirLink) {
+        waJahangirLink.href = `https://wa.me/${USS_WHATSAPP_JAHANGIR}?text=${msg}`;
+      }
+      if (waSecondLink) {
+        waSecondLink.href = `https://wa.me/${USS_WHATSAPP_SECOND}?text=${msg}`;
+      }
+    }
+    if (inquiryForm) {
+      inquiryForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        showToast(`Inquiry sent for "${property.title}"!`);
+        inquiryForm.reset();
+      });
+    }
+
+    const mortgageCalculator = document.getElementById("mortgage-calculator");
+    if (mortgageCalculator) {
+      mortgageCalculator.classList.toggle("hidden", property.pricePKR === null);
+    }
+
+    // Interactive PKR Mortgage Calculator
+    if (property.pricePKR !== null) {
+      const defaultPropertyPrice =
+        property.purpose === "rent" ? 45000000 : property.pricePKR;
+      initMortgageCalculator(defaultPropertyPrice);
     }
   }
 
-  const videosWrap = document.getElementById("gallery-videos");
-  const videosList = document.getElementById("gallery-video-list");
-  if (videosWrap && videosList) {
-    const videos = property.videos || [];
-    videosWrap.classList.toggle("hidden", videos.length === 0);
-    videosList.innerHTML = videos
-      .map(
-        (videoUrl, index) => `
-        <video
-          class="w-full aspect-video rounded-xl bg-slate-900 object-cover"
-          controls
-          playsinline
-          preload="metadata"
-          ${property.image ? `poster="${property.image}"` : ""}
-          aria-label="${property.title} video ${index + 1}"
-        >
-          <source src="${videoUrl}" type="video/mp4" />
-          Your browser does not support video playback.
-        </video>
-      `
-      )
-      .join("");
-  }
-
-  window.selectGalleryImage = function (url, btnEl) {
-    if (mainImg) mainImg.src = url;
-    document.querySelectorAll(".gallery-thumb").forEach((b) => {
-      b.classList.remove("border-rose-600");
-      b.classList.add("border-transparent", "opacity-75");
-    });
-    if (btnEl) {
-      btnEl.classList.add("border-rose-600");
-      btnEl.classList.remove("border-transparent", "opacity-75");
-    }
-  };
-
-  // Amenities Checklist
-  const amenitiesList = document.getElementById("detail-amenities");
-  const amenitiesIntro = document.getElementById("detail-amenities-intro");
-  if (amenitiesIntro && property.amenitiesIntro) {
-    amenitiesIntro.textContent = property.amenitiesIntro;
-  }
-  if (amenitiesList) {
-    amenitiesList.innerHTML = property.amenities
-      .map(
-        (item) => `
-        <div class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
-          <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-            </svg>
-          </span>
-          <span class="text-sm font-medium text-slate-700">${item}</span>
-        </div>
-      `
-      )
-      .join("");
-  }
-
-  // Agent Sidebar Info
-  document.getElementById("agent-name").textContent = property.agent.name;
-  document.getElementById("agent-agency").textContent = property.agent.agency;
-  const callLink = document.getElementById("agent-call-btn");
-  const waJahangirLink = document.getElementById("agent-wa-jahangir-btn");
-  const waSecondLink = document.getElementById("agent-wa-second-btn");
-  if (callLink) {
-    callLink.href = `tel:${property.agent.phone.replace(/\s+/g, "")}`;
-    callLink.textContent = `Call ${property.agent.phone}`;
-  }
-  if (waJahangirLink || waSecondLink) {
-    const msg = encodeURIComponent(
-      `Assalam-o-Alaikum ${property.agent.name}, I found your listing "${property.title}" (${property.priceFormatted}) in ${property.area} through Upright Smart Solution.`
-    );
-    if (waJahangirLink) {
-      waJahangirLink.href = `https://wa.me/${USS_WHATSAPP_JAHANGIR}?text=${msg}`;
-    }
-    if (waSecondLink) {
-      waSecondLink.href = `https://wa.me/${USS_WHATSAPP_SECOND}?text=${msg}`;
-    }
-  }
-
-  // Agent Inquiry Form Submit
-  const inquiryForm = document.getElementById("agent-inquiry-form");
-  if (inquiryForm) {
-    inquiryForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      showToast(`Inquiry sent to ${property.agent.name} (${property.agent.agency})!`);
-      inquiryForm.reset();
-    });
-  }
-
-  const mortgageCalculator = document.getElementById("mortgage-calculator");
-  if (mortgageCalculator) {
-    mortgageCalculator.classList.toggle("hidden", property.pricePKR === null);
-  }
-
-  // Interactive PKR Mortgage Calculator
-  if (property.pricePKR !== null) {
-    const defaultPropertyPrice =
-      property.purpose === "rent" ? 45000000 : property.pricePKR;
-    initMortgageCalculator(defaultPropertyPrice);
-  }
+  loadProperty();
 }
 
 function initMortgageCalculator(initialPricePKR) {
@@ -1487,6 +1586,75 @@ const supabaseClient = supabaseConfigured
   : null;
 window.ussSupabaseClient = supabaseClient;
 
+function parsePKRPrice(raw) {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const croreMatch = trimmed.match(/^[\d.]+ *crore/gi);
+  if (croreMatch) {
+    const num = parseFloat(trimmed);
+    return isNaN(num) ? null : num * 10000000;
+  }
+  const lakhMatch = trimmed.match(/^[\d.]+ *lakh/gi);
+  if (lakhMatch) {
+    const num = parseFloat(trimmed);
+    return isNaN(num) ? null : num * 100000;
+  }
+  const num = parseFloat(trimmed);
+  return isNaN(num) ? null : num;
+}
+
+function mapSupabaseSubmissionToProperty(row) {
+  const pricePKR = parsePKRPrice(row.price);
+  const sizeCategoryMap = {
+    "": "",
+    "120 - 240 Sq. Yards": "120 - 240 Sq. Yards",
+    "250 - 400 Sq. Yards": "250 - 400 Sq. Yards",
+    "500 Sq. Yards": "500 Sq. Yards",
+    "1,000+ Sq. Yards": "1,000+ Sq. Yards"
+  };
+  return {
+    id: row.id,
+    purpose: row.purpose === "sell" ? "buy" : row.purpose === "rent_out" ? "rent" : row.purpose || "buy",
+    title: row.title || "Untitled property",
+    area: row.area || "",
+    type: row.property_type || "Bungalow / House",
+    pricePKR,
+    priceFormatted: pricePKR !== null ? `PKR ${formatPKRShort(pricePKR)}` : (row.price || "On Easy Installments"),
+    sizeText: row.size || "",
+    sizeCategory: sizeCategoryMap[row.size] || "",
+    beds: 0,
+    baths: 0,
+    badge: "Featured",
+    verified: false,
+    yearBuilt: "",
+    facing: "",
+    description: "",
+    amenities: [],
+    agent: { name: "", agency: "", phone: "", whatsapp: "" },
+    image: "",
+    gallery: [],
+    videos: [],
+    created_at: row.created_at,
+    subLocation: row.area || "",
+    statusLabel: row.purpose === "rent_out" ? "For Rent" : row.purpose === "projects" ? "For Booking" : "For Sale"
+  };
+}
+
+async function loadApprovedPropertySubmissions() {
+  const client = window.ussSupabaseClient;
+  if (!client) return { error: "Supabase is not configured.", data: [] };
+  try {
+    const { data, error } = await client
+      .from("approved_property_submissions")
+      .select("id, title, purpose, property_type, area, price, size, created_at");
+    if (error) return { error: error.message, data: [] };
+    return { error: null, data: data || [] };
+  } catch (err) {
+    return { error: err.message, data: [] };
+  }
+}
+
 async function submitPropertyToSupabase(formData) {
   if (!supabaseClient) {
     throw new Error("Supabase is not configured. Add the publishable key in js/supabase-config.js.");
@@ -1510,35 +1678,85 @@ document.addEventListener("DOMContentLoaded", () => {
     addPropForm.addEventListener("submit", async (e) => {
       e.preventDefault();
 
+      // Require authentication before any submission is attempted.
+      const currentUser = window.USSAccount?.getCurrentUser();
+      if (!currentUser) {
+        showToast("Please sign in or create an account before listing a property.");
+        if (typeof window.openAddProperty === "function") window.openAddProperty();
+        else if (typeof window.openModal === "function") window.openModal("auth-modal");
+        return;
+      }
+
       const selects = addPropForm.querySelectorAll("select");
       const inputs = addPropForm.querySelectorAll('input:not(#property-area)');
-      const currentUser = window.USSAccount?.getCurrentUser();
       const formData = {
-        title: inputs[0].value.trim(),
-        purpose: selects[0].value === "Sell" ? "sell" : "rent_out",
-        property_type: selects[1].value,
-        area: addPropForm.querySelector("#property-area").value.trim(),
-        price: inputs[1].value.trim(),
-        size: inputs[2].value.trim(),
-        contact_number: inputs[3].value.trim()
+        title: (inputs[0]?.value || "").trim(),
+        purpose: selects[0]?.value === "Sell" ? "sell" : "rent_out",
+        property_type: selects[1]?.value || "",
+        area: (addPropForm.querySelector("#property-area")?.value || "").trim(),
+        price: (inputs[1]?.value || "").trim(),
+        size: (inputs[2]?.value || "").trim(),
+        contact_number: (inputs[3]?.value || "").trim()
       };
-      if (currentUser) formData.submitted_by = currentUser.id;
+
+      // Validate required property fields before saving anything.
+      const missing = Object.entries({
+        "Property title": formData.title,
+        "Karachi area / society": formData.area,
+        "Demand price": formData.price,
+        "Area size": formData.size,
+        "Owner / Agent WhatsApp number": formData.contact_number
+      }).filter(([, value]) => !value).map(([label]) => label);
+      if (missing.length) {
+        showToast(`Please fill in the required field(s): ${missing.join(", ")}.`);
+        return;
+      }
 
       const submitButton = addPropForm.querySelector('button[type="submit"]');
       submitButton.disabled = true;
       submitButton.textContent = "Submitting...";
       try {
-        const { error } = await submitPropertyToSupabase(formData);
+        const editingId = addPropForm.getAttribute("data-edit-id");
+        let error;
+        if (editingId) {
+          // Owner edit of their own still-pending submission (enforced by RLS).
+          ({ error } = await supabaseClient
+            .from("property_submissions")
+            .update({
+              title: formData.title,
+              purpose: formData.purpose,
+              property_type: formData.property_type,
+              area: formData.area,
+              price: formData.price,
+              size: formData.size,
+              contact_number: formData.contact_number
+            })
+            .eq("id", editingId));
+          addPropForm.removeAttribute("data-edit-id");
+        } else {
+          ({ error } = await submitPropertyToSupabase({
+            ...formData,
+            // Every new submission starts as pending and is owned by the signed-in user.
+            status: "pending",
+            submitted_by: currentUser.id
+          }));
+        }
         if (error) throw error;
-        showToast("Your property was submitted for admin review.");
+        showToast(editingId
+          ? "Your pending submission was updated. It stays pending until an admin reviews it."
+          : "Your property was submitted for admin review.");
         closeModal("add-property-modal");
         addPropForm.reset();
+        submitButton.textContent = "Submit Property for Verification";
+        if (window.USSAccount && typeof window.USSAccount.refreshDashboard === "function") {
+          window.USSAccount.refreshDashboard();
+        }
       } catch (error) {
         console.error("Unable to submit property", error);
         showToast(error.message || "Unable to submit property. Please try again.");
+        submitButton.textContent = "Submit Property for Verification";
       } finally {
         submitButton.disabled = false;
-        submitButton.textContent = "Submit Property for Verification";
       }
     });
   }

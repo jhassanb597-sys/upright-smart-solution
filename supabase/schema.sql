@@ -92,14 +92,17 @@ end
 $$;
 
 revoke all on public.property_submissions from public, anon, authenticated;
-grant insert (
+-- Public (anon) users may read only approved listings and only non-private columns.
+grant select (
   title,
   purpose,
   property_type,
   area,
   price,
   size,
-  contact_number
+  contact_number,
+  status,
+  created_at
 ) on public.property_submissions to anon;
 grant select on public.property_submissions to authenticated;
 grant insert (
@@ -110,26 +113,37 @@ grant insert (
   area,
   price,
   size,
-  contact_number
+  contact_number,
+  status
 ) on public.property_submissions to authenticated;
 grant update (
+  title,
+  purpose,
+  property_type,
+  area,
+  price,
+  size,
+  contact_number,
   status,
   admin_note,
   reviewed_at,
   reviewed_by
 ) on public.property_submissions to authenticated;
 
-create policy "Public can submit pending properties"
+create policy "Users can insert their own pending submissions"
   on public.property_submissions
   for insert
-  to anon, authenticated
+  to authenticated
   with check (
     status = 'pending'
-    and (
-      submitted_by is null
-      or submitted_by = (select auth.uid())
-    )
+    and submitted_by = (select auth.uid())
   );
+
+create policy "Public can view approved listings"
+  on public.property_submissions
+  for select
+  to anon
+  using (status = 'approved');
 
 create policy "Owners and admins read property submissions"
   on public.property_submissions
@@ -140,12 +154,32 @@ create policy "Owners and admins read property submissions"
     or (select public.is_site_admin())
   );
 
+create policy "Owners can update their own pending submissions"
+  on public.property_submissions
+  for update
+  to authenticated
+  using (
+    submitted_by = (select auth.uid())
+    and status = 'pending'
+  )
+  with check (
+    submitted_by = (select auth.uid())
+    and status = 'pending'
+  );
+
 create policy "Admins review property submissions"
   on public.property_submissions
   for update
   to authenticated
   using ((select public.is_site_admin()))
   with check ((select public.is_site_admin()));
+
+create index if not exists property_submissions_submitted_by_idx
+  on public.property_submissions (submitted_by);
+create index if not exists property_submissions_status_idx
+  on public.property_submissions (status);
+create index if not exists property_submissions_created_at_idx
+  on public.property_submissions (created_at desc);
 
 create table if not exists public.favorite_properties (
   user_id uuid not null references auth.users (id) on delete cascade,

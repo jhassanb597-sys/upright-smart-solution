@@ -262,7 +262,14 @@
     }
     return `<div class="overflow-x-auto"><table class="w-full text-left text-sm">
       <thead><tr class="border-b text-xs uppercase text-slate-500"><th class="py-3 pr-4">Property</th><th class="py-3 pr-4">Area</th><th class="py-3 pr-4">Submitted</th><th class="py-3">Status</th></tr></thead>
-      <tbody>${rows.map((row) => `<tr class="border-b border-slate-100"><td class="py-3 pr-4 font-semibold">${escapeHtml(row.title)}</td><td class="py-3 pr-4">${escapeHtml(row.area)}</td><td class="py-3 pr-4">${new Date(row.created_at).toLocaleDateString()}</td><td class="py-3 capitalize">${escapeHtml(row.status)}</td></tr>`).join("")}</tbody>
+      <tbody>${rows.map((row) => `
+        <tr${row.status === "pending" ? ` data-edit-id="${row.id}"` : ""} class="border-b border-slate-100">
+          <td class="py-3 pr-4 font-semibold">${escapeHtml(row.title)}</td>
+          <td class="py-3 pr-4">${escapeHtml(row.area)}</td>
+          <td class="py-3 pr-4">${new Date(row.created_at).toLocaleDateString()}</td>
+          <td class="py-3 capitalize">${escapeHtml(row.status)}</td>
+        </tr>`
+      ).join("")}</tbody>
     </table></div>`;
   }
 
@@ -299,12 +306,35 @@
 
       const { data: submissions, error } = await client
         .from("property_submissions")
-        .select("id,title,area,status,created_at")
+        .select("id,title,purpose,property_type,area,price,size,contact_number,status,created_at")
         .eq("submitted_by", currentUser.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
       document.getElementById("dashboard-submission-count").textContent = String(submissions.length);
       document.getElementById("dashboard-submissions").innerHTML = renderSubmissionRows(submissions);
+      document.querySelectorAll("#dashboard-submissions tr[data-edit-id]").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const id = tr.getAttribute("data-edit-id");
+          const rowData = (submissions || []).find((row) => row.id === id);
+          if (!rowData || rowData.status !== "pending") return;
+          const form = document.getElementById("add-property-form");
+          if (!form) return;
+          form.setAttribute("data-edit-id", id);
+          const inputs = form.querySelectorAll("input:not(#property-area)");
+          const selects = form.querySelectorAll("select");
+          if (inputs[0]) inputs[0].value = rowData.title || "";
+          if (selects[0]) selects[0].value = rowData.purpose === "sell" ? "Sell" : "Rent Out";
+          if (selects[1]) selects[1].value = rowData.property_type || "Bungalow / House";
+          const areaInput = form.querySelector("#property-area");
+          if (areaInput) areaInput.value = rowData.area || "";
+          if (inputs[1]) inputs[1].value = rowData.price || "";
+          if (inputs[2]) inputs[2].value = rowData.size || "";
+          if (inputs[3]) inputs[3].value = rowData.contact_number || "";
+          const submitButton = form.querySelector('button[type="submit"]');
+          if (submitButton) submitButton.textContent = "Update Submission";
+          if (typeof window.openModal === "function") window.openModal("add-property-modal");
+        });
+      });
     } catch (error) {
       console.error("Unable to load user dashboard", error);
       body.classList.add("hidden");
@@ -343,15 +373,15 @@
   }
 
   async function reviewSubmission(id, status, note) {
-    const { error } = await client
-      .from("property_submissions")
-      .update({
-        status,
-        admin_note: note || null,
-        reviewed_at: new Date().toISOString(),
-        reviewed_by: currentUser.id
-      })
-      .eq("id", id);
+    // Reviews go through the admin_review_submission SECURITY DEFINER function.
+    // The authenticated role has no UPDATE privilege on review columns by design,
+    // so they must be set via this RPC. The function checks admin membership
+    // and enforces valid status values (approved / rejected).
+    const { error } = await client.rpc("admin_review_submission", {
+      submission_id: id,
+      new_status: status,
+      new_admin_note: note || null
+    });
     if (error) throw error;
     await loadAdminDashboard();
   }
@@ -517,6 +547,8 @@
     getCurrentUser: () => currentUser,
     isSignedIn,
     signOut,
-    syncFavorite
+    syncFavorite,
+    openSignIn,
+    refreshDashboard
   };
 })();
